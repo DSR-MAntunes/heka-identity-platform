@@ -1,6 +1,6 @@
 # Web Wallet harness (Chrome for Testing)
 
-Two scripts load the built extension in Chrome for Testing. Neither is part of CI.
+Two scripts load the built extension in Chrome for Testing. CI runs `receive.mjs` without a backend, in the `Extension in Chrome` job of `heka-web-wallet-verify.yml`; `web-ui.mjs` is not part of CI.
 
 - **`receive.mjs`**, the bridge on its own page:
   1. the content script loads and answers `PING` with protocol version 1 (a classic script, not a module);
@@ -31,6 +31,8 @@ yarn build:dev      # or yarn dev, which rebuilds on every change
 yarn install        # also downloads Chrome for Testing into ~/.cache/puppeteer
 yarn receive        # or: yarn web-ui
 ```
+
+On Ubuntu 23.10 and later, which block the user namespaces Chrome's sandbox needs, the harness starts Chrome with `--no-sandbox`; without it, Chrome exits at once and Puppeteer reports only "Target closed".
 
 The page either script drives must be on the port the development build injects the bridge into: 8000, or the wallet's `HEKA_DEV_BRIDGE_PORT` at build time. For port 8001: `HEKA_DEV_BRIDGE_PORT=8001 yarn build:dev`, then `HEKA_PAGE_PORT=8001 yarn receive` or `HEKA_WEB_UI_URL=http://localhost:8001 yarn web-ui`.
 

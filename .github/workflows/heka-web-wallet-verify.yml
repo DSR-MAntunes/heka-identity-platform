@@ -60,3 +60,61 @@ jobs:
       # the manifest grants no http access, injects no content script and has no unused permission.
       - name: Production build and dist checks
         run: yarn build
+
+  # e2e/receive.mjs: the development build in Chrome for Testing. The content script answers the
+  # page, the service worker opens the wallet window, and the wallet holds the offers it was handed.
+  # Needs no backend; the harness serves its own page on port 8000.
+  browser:
+    defaults:
+      run:
+        working-directory: ./heka-web-wallet
+    name: Extension in Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Prepare Github Runner
+        uses: pandaswhocode/initialize-github-job@74303607c68fe88ff9b7bfc05c40ca948fa04b13 # v1.5.0
+        with:
+          checkout: 'true'
+          checkout-ref: '${{ github.ref }}'
+          checkout-token: '${{ secrets.GITHUB_TOKEN }}'
+          setup-node: 'true'
+          node-version: '22'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+        shell: bash
+
+      - name: Development build
+        run: yarn build:dev
+
+      # Its own project, so puppeteer stays out of the extension's dependencies; also downloads Chrome for Testing
+      - name: Install the browser harness
+        working-directory: ./heka-web-wallet/e2e
+        run: yarn install --immutable
+
+      - name: Run the receive flow
+        working-directory: ./heka-web-wallet/e2e
+        env:
+          # Screenshots of the open pages when a check fails
+          HEKA_E2E_SCREENSHOTS: ${{ runner.temp }}/e2e-screenshots
+        run: |
+          mkdir -p "$HEKA_E2E_SCREENSHOTS"
+          yarn receive
+
+      - name: Upload the screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-wallet-e2e-screenshots
+          path: ${{ runner.temp }}/e2e-screenshots
+          if-no-files-found: ignore

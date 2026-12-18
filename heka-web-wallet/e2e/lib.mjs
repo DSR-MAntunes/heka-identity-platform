@@ -1,6 +1,6 @@
 // Shared by the harness scripts: Chrome for Testing with the built extension, the checks, page waits
 // and the bridge messages a page received.
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,6 +20,18 @@ export function check(name, ok, detail) {
   return ok
 }
 
+// Ubuntu 23.10 and later block the user namespaces Chrome's sandbox needs, unless an AppArmor profile
+// allows them. Chrome for Testing has no such profile, so it exits at once ("No usable sandbox") and
+// Puppeteer only reports "Target closed". On such a host, Chrome runs without the sandbox; it only
+// opens the extension and the test pages.
+function sandboxBlocked() {
+  try {
+    return readFileSync('/proc/sys/kernel/apparmor_restrict_unprivileged_userns', 'utf8').trim() === '1'
+  } catch {
+    return false
+  }
+}
+
 /** Chrome for Testing with the extension from HEKA_WALLET_DIST, in a new profile. */
 export async function launchWithWallet() {
   const dist = resolve(process.env.HEKA_WALLET_DIST ?? join(here, '../dist'))
@@ -28,7 +40,12 @@ export async function launchWithWallet() {
     headless: process.env.HEKA_E2E_HEADFUL ? false : true,
     pipe: true,
     userDataDir: profile,
-    args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`, '--no-first-run'],
+    args: [
+      `--disable-extensions-except=${dist}`,
+      `--load-extension=${dist}`,
+      '--no-first-run',
+      ...(sandboxBlocked() ? ['--no-sandbox'] : []),
+    ],
   })
   const worker = await browser.waitForTarget(
     (target) => target.type() === 'service_worker' && target.url().startsWith('chrome-extension://'),
