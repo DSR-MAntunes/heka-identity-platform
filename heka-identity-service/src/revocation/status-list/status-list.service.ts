@@ -144,7 +144,7 @@ export class StatusListService {
 
   /**
    * Reads the list and locks its row until the transaction of `em` ends, so that parallel changes of one list wait for
-   * each other instead of overwriting each other. `refresh` reads the row again even if the request already loaded it.
+   * each other instead of overwriting each other. `refresh` makes the locked row replace a copy the request loaded before.
    */
   private async findForUpdate(em: EntityManager, authInfo: AuthInfo, id: string): Promise<CredentialStatusList> {
     return await em.findOneOrFail(

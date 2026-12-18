@@ -34,6 +34,7 @@ vi.mock('@digitalcredentials/bitstring', () => ({
 describe('StatusListService', () => {
   let service: StatusListService
   let em: EntityManager
+  let forkEm: EntityManager
   let appConfig: ConfigType<typeof ExpressConfig>
 
   const appEndpoint = 'https://api.example.com'
@@ -53,9 +54,10 @@ describe('StatusListService', () => {
     vi.clearAllMocks()
     mockEncodeBits.mockResolvedValue('encoded-bitstring')
 
+    forkEm = createMock<EntityManager>()
     em = createMock<EntityManager>({
-      // `addItems` and `updateItems` change a list inside `em.transactional`; the callback gets the forked em
-      transactional: vi.fn((callback: (em: EntityManager) => Promise<unknown>) => callback(em)),
+      // `addItems` and `updateItems` change a list inside `em.transactional`; the callback gets a forked em
+      transactional: vi.fn((callback: (em: EntityManager) => Promise<unknown>) => callback(forkEm)),
     } as never)
     appConfig = createMock<ConfigType<typeof ExpressConfig>>({
       appEndpoint,
@@ -232,28 +234,30 @@ describe('StatusListService', () => {
         owner: mockUser,
       })
 
-      vi.mocked(em.findOneOrFail).mockResolvedValue(statusListEntity)
+      vi.mocked(forkEm.findOneOrFail).mockResolvedValue(statusListEntity)
 
       mockEncodeBits.mockResolvedValue('updated-encoded')
 
       await service.addItems(authInfo, id, [5, 6, 7])
 
       expect(em.transactional).toHaveBeenCalledTimes(1)
-      expect(em.findOneOrFail).toHaveBeenCalledWith(
+      expect(forkEm.findOneOrFail).toHaveBeenCalledWith(
         CredentialStatusList,
         { id, owner: mockUser },
         { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
       )
       expect(statusListEntity.encodedList).toBe('uupdated-encoded')
       expect(statusListEntity.lastIndex).toBe(8) // 5 + 3
-      expect(em.flush).toHaveBeenCalled()
+      expect(forkEm.flush).toHaveBeenCalled()
+      expect(em.findOneOrFail).not.toHaveBeenCalled()
+      expect(em.flush).not.toHaveBeenCalled()
     })
 
     test('should propagate error when entity not found', async () => {
-      vi.mocked(em.findOneOrFail).mockRejectedValue(new Error('Entity not found'))
+      vi.mocked(forkEm.findOneOrFail).mockRejectedValue(new Error('Entity not found'))
 
       await expect(service.addItems(authInfo, 'bad-id', [0])).rejects.toThrow('Entity not found')
-      expect(em.findOneOrFail).toHaveBeenCalledWith(
+      expect(forkEm.findOneOrFail).toHaveBeenCalledWith(
         CredentialStatusList,
         { id: 'bad-id', owner: mockUser },
         { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
@@ -270,14 +274,14 @@ describe('StatusListService', () => {
         owner: mockUser,
       })
 
-      vi.mocked(em.findOneOrFail).mockResolvedValue(statusListEntity)
+      vi.mocked(forkEm.findOneOrFail).mockResolvedValue(statusListEntity)
 
       // Only 1 free slot remains (lastIndex 99 of size 100), so adding 2 items must be rejected.
       // The indexes are deliberately in-range so that only the capacity guard can reject them —
       // out-of-range indexes would also trip the per-index bound and mask its removal.
       await expect(service.addItems(authInfo, id, [0, 99])).rejects.toThrow(BadRequestException)
       expect(mockSet).not.toHaveBeenCalled()
-      expect(em.flush).not.toHaveBeenCalled()
+      expect(forkEm.flush).not.toHaveBeenCalled()
     })
 
     test('should fail as a server error when the stored list is not Multibase-encoded', async () => {
@@ -290,11 +294,11 @@ describe('StatusListService', () => {
         owner: mockUser,
       })
 
-      vi.mocked(em.findOneOrFail).mockResolvedValue(statusListEntity)
+      vi.mocked(forkEm.findOneOrFail).mockResolvedValue(statusListEntity)
 
       await expect(service.addItems(authInfo, id, [10])).rejects.toThrow(InternalServerErrorException)
       expect(mockSet).not.toHaveBeenCalled()
-      expect(em.flush).not.toHaveBeenCalled()
+      expect(forkEm.flush).not.toHaveBeenCalled()
     })
   })
 
@@ -309,14 +313,14 @@ describe('StatusListService', () => {
         owner: mockUser,
       })
 
-      vi.mocked(em.findOneOrFail).mockResolvedValue(statusListEntity)
+      vi.mocked(forkEm.findOneOrFail).mockResolvedValue(statusListEntity)
 
       mockEncodeBits.mockResolvedValue('revoked-encoded')
 
       await service.updateItems(authInfo, id, { indexes: [2, 5], revoked: true })
 
       expect(em.transactional).toHaveBeenCalledTimes(1)
-      expect(em.findOneOrFail).toHaveBeenCalledWith(
+      expect(forkEm.findOneOrFail).toHaveBeenCalledWith(
         CredentialStatusList,
         { id, owner: mockUser },
         { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
@@ -324,7 +328,9 @@ describe('StatusListService', () => {
       expect(statusListEntity.encodedList).toBe('urevoked-encoded')
       expect(mockSet).toHaveBeenCalledWith(2, true)
       expect(mockSet).toHaveBeenCalledWith(5, true)
-      expect(em.flush).toHaveBeenCalled()
+      expect(forkEm.flush).toHaveBeenCalled()
+      expect(em.findOneOrFail).not.toHaveBeenCalled()
+      expect(em.flush).not.toHaveBeenCalled()
     })
 
     test('should update status list items to unrevoked', async () => {
@@ -337,7 +343,7 @@ describe('StatusListService', () => {
         owner: mockUser,
       })
 
-      vi.mocked(em.findOneOrFail).mockResolvedValue(statusListEntity)
+      vi.mocked(forkEm.findOneOrFail).mockResolvedValue(statusListEntity)
 
       mockEncodeBits.mockResolvedValue('unrevoked-encoded')
 
@@ -357,7 +363,7 @@ describe('StatusListService', () => {
         owner: mockUser,
       })
 
-      vi.mocked(em.findOneOrFail).mockResolvedValue(statusListEntity)
+      vi.mocked(forkEm.findOneOrFail).mockResolvedValue(statusListEntity)
       mockEncodeBits.mockResolvedValue('revoked-encoded')
 
       // size is 100, so index 99 is the highest valid entry (0..99) and must be accepted.
@@ -365,7 +371,7 @@ describe('StatusListService', () => {
       await service.updateItems(authInfo, id, { indexes: [99], revoked: true })
 
       expect(mockSet).toHaveBeenCalledWith(99, true)
-      expect(em.flush).toHaveBeenCalled()
+      expect(forkEm.flush).toHaveBeenCalled()
     })
 
     test('should throw BadRequestException for an index at the capacity boundary', async () => {
@@ -378,7 +384,7 @@ describe('StatusListService', () => {
         owner: mockUser,
       })
 
-      vi.mocked(em.findOneOrFail).mockResolvedValue(statusListEntity)
+      vi.mocked(forkEm.findOneOrFail).mockResolvedValue(statusListEntity)
 
       // index 100 == size, one past the last valid entry (0..99)
       await expect(service.updateItems(authInfo, id, { indexes: [100], revoked: true })).rejects.toThrow(
@@ -397,7 +403,7 @@ describe('StatusListService', () => {
         owner: mockUser,
       })
 
-      vi.mocked(em.findOneOrFail).mockResolvedValue(statusListEntity)
+      vi.mocked(forkEm.findOneOrFail).mockResolvedValue(statusListEntity)
 
       await expect(service.updateItems(authInfo, id, { indexes: [-1], revoked: true })).rejects.toThrow(
         BadRequestException,
