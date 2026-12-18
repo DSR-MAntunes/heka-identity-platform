@@ -116,8 +116,10 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # One cache scope per image, written only outside pull requests so that PR builds
+          # don't fill the repository's 10 GB Actions cache.
+          cache-from: type=gha,scope=heka-identity-service
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max,scope=heka-identity-service' || '' }}
           platforms: linux/amd64,linux/arm64
 
       # Output the image tags for easy copying
