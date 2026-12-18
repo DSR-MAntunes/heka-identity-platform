@@ -10,12 +10,12 @@ import { Wallet } from './wallet.entity'
 @Entity()
 export class Schema extends Identified {
   // Schemas are shared by everyone acting in the wallet, e.g. the members of an organization
-  @ManyToOne(() => Wallet, { nullable: false, lazy: true })
+  @ManyToOne(() => Wallet, { nullable: false, lazy: true, updateRule: 'cascade' })
   @Index()
   public owner!: Wallet
 
   // The user who created the schema; shown as its issuer
-  @ManyToOne(() => User, { nullable: false, lazy: true })
+  @ManyToOne(() => User, { nullable: false, lazy: true, updateRule: 'cascade' })
   public createdBy!: User
 
   @Property({ nullable: false, length: 500, type: 'string' })

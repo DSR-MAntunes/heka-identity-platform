@@ -6,11 +6,11 @@ import { VerificationTemplate } from './verification-template.entity'
 
 @Entity()
 export class VerificationTemplateField extends Identified {
-  @ManyToOne(() => VerificationTemplate, { nullable: false })
+  @ManyToOne(() => VerificationTemplate, { nullable: false, updateRule: 'cascade' })
   @Index()
   public template!: VerificationTemplate
 
-  @ManyToOne(() => SchemaField, { nullable: false })
+  @ManyToOne(() => SchemaField, { nullable: false, updateRule: 'cascade' })
   @Index()
   public schemaField!: SchemaField
 

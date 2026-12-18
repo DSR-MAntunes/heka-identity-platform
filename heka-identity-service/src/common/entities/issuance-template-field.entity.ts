@@ -6,11 +6,11 @@ import { SchemaField } from './schema-field.entity'
 
 @Entity()
 export class IssuanceTemplateField extends Identified {
-  @ManyToOne(() => IssuanceTemplate, { nullable: false })
+  @ManyToOne(() => IssuanceTemplate, { nullable: false, updateRule: 'cascade' })
   @Index()
   public template!: IssuanceTemplate
 
-  @ManyToOne(() => SchemaField, { nullable: false })
+  @ManyToOne(() => SchemaField, { nullable: false, updateRule: 'cascade' })
   @Index()
   public schemaField!: SchemaField
 

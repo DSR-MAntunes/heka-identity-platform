@@ -243,6 +243,9 @@ yarn migration:pending
 
 # Generate a new migration as a diff between current DB and updated model
 yarn migration:create
+
+# Check that the model needs no new migration (CI runs this after migration:up)
+yarn mikro-orm migration:check
 ```
 
 ## Docker

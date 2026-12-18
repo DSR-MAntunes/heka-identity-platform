@@ -14,7 +14,7 @@ import { Schema } from './schema.entity'
 
 @Entity()
 export class SchemaRegistration extends Identified {
-  @ManyToOne(() => Schema, { nullable: false })
+  @ManyToOne(() => Schema, { nullable: false, updateRule: 'cascade' })
   @Index()
   public schema!: Schema
 

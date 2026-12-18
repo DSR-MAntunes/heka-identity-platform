@@ -10,7 +10,7 @@ import { User } from './user.entity'
 
 @Entity()
 export class IssuanceTemplate extends Identified {
-  @ManyToOne(() => User, { nullable: false, lazy: true })
+  @ManyToOne(() => User, { nullable: false, lazy: true, updateRule: 'cascade' })
   @Index()
   public owner!: User
 
@@ -32,7 +32,7 @@ export class IssuanceTemplate extends Identified {
   @Property({ nullable: false, type: 'string' })
   public did!: string
 
-  @ManyToOne(() => Schema, { nullable: false, lazy: true })
+  @ManyToOne(() => Schema, { nullable: false, lazy: true, updateRule: 'cascade' })
   @Index()
   public schema!: Schema
 
