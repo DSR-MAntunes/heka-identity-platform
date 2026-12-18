@@ -6126,7 +6126,7 @@ __metadata:
     swagger-ui-express: "npm:4.6.3"
     ts-loader: "npm:^9.4.2"
     ts-node: "npm:^10.9.1"
-    tsconfig-paths: "npm:^4.2.0"
+    tsconfig-paths: "npm:4.2.0"
     tsx: "npm:^4.22.4"
     typescript: "npm:5.9.3"
     typescript-eslint: "npm:^8.60.1"
@@ -9040,7 +9040,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tsconfig-paths@npm:^4.2.0":
+"tsconfig-paths@npm:4.2.0":
   version: 4.2.0
   resolution: "tsconfig-paths@npm:4.2.0"
   dependencies:
