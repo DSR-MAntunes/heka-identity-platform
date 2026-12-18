@@ -17,11 +17,8 @@ on:
       - '!heka-identity-service/docs/**'
       - '!heka-identity-service/README.md'
 
-# Pushes to `main` run one at a time, in push order, so `latest` always ends on
-# the newest commit (two quick merges once left it on the older one).
-# A running push build is never cancelled, so it cannot stop between pushing and
-# signing; a waiting one is replaced by a newer push, which has the same commits
-# and more. Pull request runs only build, so a newer commit cancels them.
+# Pushes to `main` build one at a time so `latest` ends on the newest commit. A waiting build
+# is dropped when a newer push arrives; pull request builds are cancelled by newer commits.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
