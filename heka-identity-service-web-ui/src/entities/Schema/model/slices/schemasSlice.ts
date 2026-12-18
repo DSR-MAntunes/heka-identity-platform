@@ -26,7 +26,8 @@ export const schemasSlice = buildSlice({
       state.error = initialState.error;
       state.schemas = initialState.schemas;
       state.schema = initialState.schema;
-      state.listRequestId = undefined;
+      // Not listRequestId: the demo page resets on mount, after its schema step has asked for
+      // the list, and the answer to that request must still be stored.
     },
 
     updateSchema: (state, action: PayloadAction<Schema>) => {

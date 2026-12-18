@@ -348,8 +348,10 @@ describe('AdvancedIssue', () => {
         'Template My passport template was saved successfully',
       ),
     );
-    expect(screen.getByTestId('location')).toHaveTextContent(
-      ROUTES.ISSUE_CREDENTIAL_TEMPLATES,
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        ROUTES.ISSUE_CREDENTIAL_TEMPLATES,
+      ),
     );
   });
 });
