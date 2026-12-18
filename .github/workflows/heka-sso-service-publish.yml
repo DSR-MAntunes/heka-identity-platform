@@ -17,6 +17,12 @@ on:
       - '!heka-sso-service/docs/**'
       - '!heka-sso-service/README.md'
 
+# Pushes to `main` build one at a time so `latest` ends on the newest commit. A waiting build
+# is dropped when a newer push arrives; pull request builds are cancelled by newer commits.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   REGISTRY: ghcr.io
   # github.repository as <account>/<repo>
@@ -31,6 +37,7 @@ jobs:
       run:
         working-directory: ./heka-sso-service
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -106,8 +113,10 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # One cache scope per image, written only outside pull requests so that PR builds
+          # don't fill the repository's 10 GB Actions cache.
+          cache-from: type=gha,scope=heka-sso-service
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max,scope=heka-sso-service' || '' }}
           platforms: linux/amd64,linux/arm64
 
       # Output the image tags for easy copying

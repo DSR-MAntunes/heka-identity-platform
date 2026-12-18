@@ -20,6 +20,7 @@ jobs:
   validation:
     name: Validate Gradle Wrapper
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Harden the runner (Audit all outbound calls)

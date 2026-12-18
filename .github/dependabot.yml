@@ -12,11 +12,35 @@ updates:
 
   - package-ecosystem: "docker"
     directories:
+      - "/demo/heka-keycloak-theme"
       - "/heka-identity-service"
+      - "/heka-identity-service-web-ui"
       - "/heka-sso-service"
+      - "/heka-sso-web-ui"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # A new Node major is a planned upgrade, not a weekly bump. Without this,
+    # Dependabot offers only the newest major, never a newer digest of the
+    # pinned one, so Node security releases never reach the images.
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+
+  # Images that the root docker-compose.yml pulls, including the services behind
+  # a profile. The heka-*:latest images are built here and are not updated.
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    ignore:
+      # A new PostgreSQL major cannot open the existing postgres-data volume.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
+      # Besu releases can drop options the local node uses, and no check starts
+      # it when only docker-compose.yml changes, so it is upgraded by hand.
+      - dependency-name: "hyperledger/besu"
 
   # Security updates only for the yarn projects: version updates are disabled
   # (limit 0) and every security fix is grouped into one PR per directory.
@@ -29,6 +53,8 @@ updates:
       - "/heka-sso-service"
       - "/heka-sso-web-ui"
       - "/heka-wallet"
+      - "/heka-web-wallet"
+      - "/heka-web-wallet/e2e"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 0

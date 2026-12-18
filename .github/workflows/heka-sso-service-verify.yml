@@ -23,6 +23,7 @@ jobs:
         working-directory: ./heka-sso-service
     name: Build and check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     services:
       postgres:

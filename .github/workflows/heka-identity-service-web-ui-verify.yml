@@ -23,6 +23,7 @@ jobs:
         working-directory: ./heka-identity-service-web-ui
     name: Build and check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       # Required to check out the repository
       contents: read
