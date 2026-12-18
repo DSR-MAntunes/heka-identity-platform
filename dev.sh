@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
-# Runs the Compose project at the repository root: the Getting Started steps of README.md as a few
-# commands. The identity provider, and so the Compose profile, is IDENTITY_WEBUI_AUTH_PROVIDER in .env.
+# Sets up and runs the Compose project at the repository root, following steps 3-8 of Getting Started
+# in README.md. The Compose profile is IDENTITY_WEBUI_AUTH_PROVIDER in .env.
 #
-# Usage: ./dev.sh <command> [--published]
+# Usage: ./dev.sh <command> [--published] [--indybesu] [--yes]
 #
 # Commands:
 #   setup   copy .env.example to .env and the SSO service's OIDC client example if they are missing
 #           (steps 3-4), build and start the stack and wait until it is healthy (step 6), prepare the
 #           SSO verifier wallet and restart the SSO service with its DID (steps 7-8). Safe to repeat.
 #   up      build and start the stack, and wait until it is healthy
-#   down    stop the stack; the database, the wallets and Keycloak keep their data
-#   reset   delete the containers and all their data (down -v), then run setup again
+#   down    stop the stack; the database and the wallets keep their data, Keycloak starts again from
+#           its realm files
+#   reset   delete the containers and all their data (down -v), then run setup again; asks first
 #   logs    follow the logs of all services, or of the ones named: ./dev.sh logs heka-sso-service
 #
 # Options:
 #   --published   run heka-identity-service and heka-sso-service from the images published on
 #                 ghcr.io (docker-compose.published.yml) instead of building them
+#   --indybesu    with setup and up, also start the local Indy Besu network (docker/indy-besu)
+#   -y, --yes     with reset, delete without asking; needed when there is no terminal to ask in
 #
 # Needs Docker with Compose 2.24 or later, curl and jq. On Windows, follow the steps in README.md.
 set -euo pipefail
@@ -29,10 +32,14 @@ command=${1:-}
 [ $# -eq 0 ] || shift
 files=(-f docker-compose.yml)
 published=false
+indybesu=false
+yes=false
 services=()
 for arg in "$@"; do
   case $arg in
     --published) files+=(-f docker-compose.published.yml); published=true ;;
+    --indybesu) indybesu=true ;;
+    -y | --yes) yes=true ;;
     -*) die "unknown option: $arg (see --help)" ;;
     *) services+=("$arg") ;;
   esac
@@ -52,13 +59,21 @@ provider() {
   esac
 }
 
-up() {
+# The profiles setup and up start: the identity provider's, and indybesu with --indybesu.
+start_profiles=()
+set_start_profiles() {
   local profile
   profile=$(provider)
+  start_profiles=(--profile "$profile")
+  if $indybesu; then start_profiles+=(--profile indybesu); fi
+}
+
+up() {
+  set_start_profiles
   if $published; then
     compose pull heka-identity-service heka-sso-service
   fi
-  compose --profile "$profile" up -d --build --wait
+  compose "${start_profiles[@]}" up -d --build --wait
 }
 
 setup() {
@@ -71,11 +86,10 @@ setup() {
     echo 'Created heka-sso-service/env/oidc-clients.json from oidc-clients.example.json'
   fi
   up
-  local profile
-  profile=$(provider)
-  bash docker/prepare-sso-verifier.sh --provider "$profile"
-  # Recreates the SSO service only when the DID in .env changed.
-  compose --profile "$profile" up -d --wait heka-sso-service
+  bash docker/prepare-sso-verifier.sh --provider "$(provider)"
+  echo 'Restarting heka-sso-service with the new DID'
+  # Compose recreates the container only when the DID in .env changed.
+  compose "${start_profiles[@]}" up -d --wait heka-sso-service
   cat <<'EOF'
 
 Heka is running:
@@ -88,8 +102,9 @@ EOF
 }
 
 reset() {
-  if [ -t 0 ]; then
-    read -r -p 'Delete the containers, the database, the wallets and Keycloak data? [y/N] ' answer
+  if ! $yes; then
+    [ -t 0 ] || die 'reset deletes all data; run it in a terminal or add --yes'
+    read -r -p 'Delete the containers and all their data (database, wallets, uploaded files, Keycloak)? [y/N] ' answer
     case $answer in y | Y | yes) ;; *) die 'cancelled' ;; esac
   fi
   compose "${all_profiles[@]}" down -v --remove-orphans

@@ -46,34 +46,19 @@ flowchart LR
 
 Each component is set up and run independently. For specific setup and configuration steps, please refer to specific README files in component folders.
 
-### Quick start
+To run the web-facing components together, use the Compose project at the repository root. The `<profile>` below is the identity provider: `keycloak` (started by Compose) or `auth0` (your own tenant, see [heka-sso-service/auth0](./heka-sso-service/auth0)).
 
 On Linux or macOS, `dev.sh` at the repository root runs steps 3-8 below for you. It needs Docker with Compose 2.24 or later, `curl` and `jq`.
 
 ```bash
 ./dev.sh setup   # copy the example settings if missing, build and start everything, prepare the SSO verifier
 ./dev.sh logs    # follow the logs, or only those of the services you name: ./dev.sh logs heka-sso-service
-./dev.sh down    # stop everything; the database, the wallets and Keycloak keep their data
+./dev.sh down    # stop everything; the database and the wallets keep their data, Keycloak starts again from the realm files
 ./dev.sh up      # start again
-./dev.sh reset   # delete the containers and all their data, then run setup again
+./dev.sh reset   # delete the containers and all their data, then run setup again; asks first, or add --yes
 ```
 
-`setup` waits until every service is healthy, and you can run it again at any time. It doesn't overwrite an existing `.env`, so for Auth0 or a tunnel, edit `.env` first (step 3) and then run it. It reads the profile from `IDENTITY_WEBUI_AUTH_PROVIDER` in `.env`. Step 9 is still manual. On Windows, follow the steps below in PowerShell (step 7 has a PowerShell script), or run `dev.sh` in WSL.
-
-### Published service images
-
-When a change to `heka-identity-service` or `heka-sso-service` is merged into `main`, GitHub Actions publishes its image to GitHub Container Registry: `ghcr.io/hiero-ledger/heka-identity-service:latest` and `ghcr.io/hiero-ledger/heka-sso-service:latest`. The images are public and built for linux/amd64 and linux/arm64. To use them instead of building the two services, add [`docker-compose.published.yml`](./docker-compose.published.yml) to every `docker compose` command, or `--published` to every `dev.sh` command:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.published.yml pull heka-identity-service heka-sso-service
-docker compose -f docker-compose.yml -f docker-compose.published.yml --profile keycloak up -d --build --wait
-```
-
-The web UIs and the Keycloak theme have no published images, so they are still built locally. `latest` matches `main`, which can differ from your checkout, and a command without the extra file goes back to the locally built images. No login is needed to pull. If the pull fails with `denied`, Docker is sending an old `ghcr.io` login: run `docker logout ghcr.io` and pull again.
-
-### Step by step
-
-To run the web-facing components together, use the Compose project at the repository root. The `<profile>` below is the identity provider: `keycloak` (started by Compose) or `auth0` (your own tenant, see [heka-sso-service/auth0](./heka-sso-service/auth0)).
+`setup` waits until every service is healthy, and you can run it again at any time. It only copies `.env.example` when there is no `.env`, so for Auth0 or a tunnel, create and edit `.env` first (steps 2-3), then run `setup`. The Compose profile comes from `IDENTITY_WEBUI_AUTH_PROVIDER` in `.env`. Add `--indybesu` to `setup` or `up` to also start the local Indy Besu network. Step 9 is still manual. On Windows, follow the steps below in PowerShell, or run `dev.sh` in WSL.
 
 1. Start Docker Desktop (or another Docker engine with Compose v2).
 2. Only when a phone wallet or Auth0 has to reach the services from outside your machine: start an https tunnel (e.g. ngrok) to the identity service's OID4VC port 3003, which serves credential offers, presentation requests and logos, and to `heka-sso-service` (port 3005) when Auth0 brokers to it. DIDComm flows with a remote wallet also need ports 3001 and 3002; a free ngrok account exposes one port, see the nginx recipe in [local-config-for-heka-wallet-integration.md](./heka-identity-service/docs/local-config-for-heka-wallet-integration.md). For a desktop-only run skip this step.
@@ -112,6 +97,17 @@ To run the web-facing components together, use the Compose project at the reposi
 7. Prepare the SSO verifier wallet and record its DID in `.env`: `./docker/prepare-sso-verifier.ps1 -Provider <profile>` on Windows, `bash docker/prepare-sso-verifier.sh --provider <profile>` on Linux / macOS.
 8. Restart the SSO service with the new DID: `docker compose --profile <profile> up -d heka-sso-service`.
 9. Optional, for the public demo pages of the identity web UI: run `yarn install && yarn prepare-demo-user` in `heka-identity-service-web-ui` (it talks to the identity service on `localhost:3000` and uses the demo-token broker the stack enables), copy the printed DID into `IDENTITY_WEBUI_DEMO_USER_DID` in `.env`, then rebuild the UI image: `docker compose --profile <profile> up -d --build heka-identity-web-ui`. The script also writes the DID into that package's own `.env`, which only a host-run `yarn start` uses.
+
+When a change to `heka-identity-service` or `heka-sso-service` is merged into `main`, GitHub Actions publishes its image to GitHub Container Registry: `ghcr.io/hiero-ledger/heka-identity-service:latest` and `ghcr.io/hiero-ledger/heka-sso-service:latest`. The images are public and built for linux/amd64 and linux/arm64. To use them instead of building the two services, add [`docker-compose.published.yml`](./docker-compose.published.yml) to the `docker compose` commands of steps 6-9, or `--published` to every `dev.sh` command:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.published.yml pull heka-identity-service heka-sso-service
+docker compose -f docker-compose.yml -f docker-compose.published.yml --profile <profile> up -d --build --wait
+```
+
+The web UIs and the Keycloak theme have no published images, so they are still built locally. `latest` is built from `main`, so it can differ from your checkout. Without the extra file, Compose builds and uses the local images again. To pin a version, set `IDENTITY_SERVICE_IMAGE_TAG` and `SSO_SERVICE_IMAGE_TAG` in `.env` to one of each image's `v<version>-<commit>` tags.
+
+No login is needed to pull. If the pull fails with `denied`, Docker is sending an old `ghcr.io` login: run `docker logout ghcr.io` and pull again.
 
 The recommended approach for exploring the platform is the following:
 - Set up and get familiar with core functional components - [Identity Service](./heka-identity-service) and [Heka Wallet (Mobile application)](./heka-wallet)

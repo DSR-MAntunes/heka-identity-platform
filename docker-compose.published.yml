@@ -6,12 +6,14 @@
 #   docker compose -f docker-compose.yml -f docker-compose.published.yml --profile keycloak up -d --build --wait
 #
 # The web UIs and the Keycloak theme have no published image, so they are still built locally.
+# To pin a version, set IDENTITY_SERVICE_IMAGE_TAG or SSO_SERVICE_IMAGE_TAG in .env to one of the
+# image's v<version>-<commit> tags; the two services have different version numbers.
 # `!reset` needs Docker Compose 2.24 or later.
 services:
   heka-identity-service:
-    image: ghcr.io/hiero-ledger/heka-identity-service:latest
+    image: ghcr.io/hiero-ledger/heka-identity-service:${IDENTITY_SERVICE_IMAGE_TAG:-latest}
     build: !reset null
 
   heka-sso-service:
-    image: ghcr.io/hiero-ledger/heka-sso-service:latest
+    image: ghcr.io/hiero-ledger/heka-sso-service:${SSO_SERVICE_IMAGE_TAG:-latest}
     build: !reset null
