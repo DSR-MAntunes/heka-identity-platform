@@ -26,7 +26,8 @@ export const schemasSlice = buildSlice({
       state.error = initialState.error;
       state.schemas = initialState.schemas;
       state.schema = initialState.schema;
-      state.listRequestId = undefined;
+      // listRequestId stays: the list request sent last still answers into the slice. The demo
+      // page resets on mount, after its schema step has sent that request.
     },
 
     updateSchema: (state, action: PayloadAction<Schema>) => {
