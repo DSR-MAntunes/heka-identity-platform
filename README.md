@@ -46,9 +46,23 @@ flowchart LR
 
 Each component is set up and run independently. For specific setup and configuration steps, please refer to specific README files in component folders.
 
+### Quick start
+
+On Linux or macOS, `dev.sh` at the repository root runs steps 3-8 below for you. It needs Docker with Compose 2.24 or later, `curl` and `jq`.
+
+```bash
+./dev.sh setup   # copy the example settings if missing, build and start everything, prepare the SSO verifier
+./dev.sh logs    # follow the logs, or only those of the services you name: ./dev.sh logs heka-sso-service
+./dev.sh down    # stop everything; the database, the wallets and Keycloak keep their data
+./dev.sh up      # start again
+./dev.sh reset   # delete the containers and all their data, then run setup again
+```
+
+`setup` waits until every service is healthy, and you can run it again at any time. It doesn't overwrite an existing `.env`, so for Auth0 or a tunnel, edit `.env` first (step 3) and then run it. It reads the profile from `IDENTITY_WEBUI_AUTH_PROVIDER` in `.env`. Step 9 is still manual. On Windows, follow the steps below in PowerShell (step 7 has a PowerShell script), or run `dev.sh` in WSL.
+
 ### Published service images
 
-When a change to `heka-identity-service` or `heka-sso-service` is merged into `main`, GitHub Actions publishes its image to GitHub Container Registry: `ghcr.io/hiero-ledger/heka-identity-service:latest` and `ghcr.io/hiero-ledger/heka-sso-service:latest`. The images are public and built for linux/amd64 and linux/arm64. To use them instead of building the two services, add [`docker-compose.published.yml`](./docker-compose.published.yml) to every `docker compose` command:
+When a change to `heka-identity-service` or `heka-sso-service` is merged into `main`, GitHub Actions publishes its image to GitHub Container Registry: `ghcr.io/hiero-ledger/heka-identity-service:latest` and `ghcr.io/hiero-ledger/heka-sso-service:latest`. The images are public and built for linux/amd64 and linux/arm64. To use them instead of building the two services, add [`docker-compose.published.yml`](./docker-compose.published.yml) to every `docker compose` command, or `--published` to every `dev.sh` command:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.published.yml pull heka-identity-service heka-sso-service
