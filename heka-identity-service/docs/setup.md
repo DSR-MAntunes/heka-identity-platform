@@ -141,6 +141,8 @@ yarn build
 
 The image does not contain your `.env` (`.dockerignore` keeps it out of the build context, so no secret is baked into `heka-identity-service:latest`); inside the container only the variables of the compose file's `environment` block are set. A variable the compose file does not pass, for example `HEDERA_OPERATOR_ID` / `HEDERA_OPERATOR_KEY` or the `INDY_*` endorser values, falls back to the service default. To use your own value in the container, add the variable to the `environment` block (`HEDERA_OPERATOR_KEY: ${HEDERA_OPERATOR_KEY:-}` reads it from `.env` for substitution).
 
+The image runs the compiled `dist/` as the unprivileged `node` user and sets `NODE_ENV=production`, so it refuses to start with the [publicly known defaults](#security-sensitive-variables). Both compose files set `NODE_ENV: development` for local use. Uploaded logos are saved in `/opt/heka-identity-service/files` inside the container. The root compose file keeps them in the `identity-files` volume; a deployment needs a volume there too, or MinIO file storage.
+
 The compose file holds no database password: set `MIKRO_ORM_PASSWORD` in `.env`, or Compose refuses to start. Postgres takes it when it first creates the database, and the service uses it for the app data and the wallets alike; after changing it, recreate the `postgres` container. Postgres is published on `127.0.0.1:5432` only, so a host-run `yarn start` can use it but other devices on the network cannot.
 
 To build the image and run it:

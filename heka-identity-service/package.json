@@ -6,7 +6,7 @@
   "author": "DSR Corporation",
   "private": true,
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').cpSync('src/common/indy-besu-vdr/ledger/contracts/abi', 'dist/common/indy-besu-vdr/ledger/contracts/abi', { recursive: true })\"",
     "start": "ts-node --files -r tsconfig-paths/register -r @openwallet-foundation/askar-nodejs src/main.ts",
     "watch": "nodemon --config nodemon.json",
     "debug": "nodemon --config nodemon-debug.json",

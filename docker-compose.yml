@@ -27,6 +27,8 @@ services:
     build:
       context: ./heka-identity-service
     environment:
+      # The image defaults to production, which refuses the publicly known dev defaults.
+      NODE_ENV: development
       MIKRO_ORM_HOST: postgres
       WALLET_POSTGRES_HOST: postgres
       AGENT_WALLET_KEY: ${IDENTITY_SERVICE_AGENT_WALLET_KEY:-}
