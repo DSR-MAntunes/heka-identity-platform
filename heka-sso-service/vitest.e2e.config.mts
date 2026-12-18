@@ -9,8 +9,7 @@ import baseConfig from './vitest.config.mts'
  *
  * The suite drops and recreates its schema, so it runs against a dedicated
  * database (never the dev bridge's `heka-sso-service` — that would wipe the
- * persisted signing keys and live provider state). Create it once:
- * `docker exec <postgres-container> createdb -U heka heka-sso-service-e2e`.
+ * persisted signing keys and live provider state). The first run creates it.
  * A `MIKRO_ORM_DB` in the environment still wins.
  */
 export default defineConfig({

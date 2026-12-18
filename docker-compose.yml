@@ -269,7 +269,7 @@ services:
       - '8080:8080'
     healthcheck:
       # The image has no curl; the management port (9000) answers /health/ready once the realms
-      # are imported. Informational only, nothing depends on it.
+      # are imported. Step 6 of the README (`up --wait`) waits for it; no service depends on it.
       test:
         - CMD-SHELL
         - >-

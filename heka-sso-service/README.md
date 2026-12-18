@@ -28,7 +28,7 @@ This service calls heka-identity-service with a token obtained through an OAuth 
    yarn ui:build
    ```
 
-   `yarn ui:build` builds the login page from `ui/` into `dist/`. Without it, every wallet login ends with "login could not be started", and the tests fail. Run it again after changing `ui/`.
+   `yarn ui:build` builds the login page from `ui/` into `dist/oidc/pages/ui/`. Without it, every wallet login ends with "login could not be started", and the tests fail. Run it again after changing `ui/`.
 
 3. (Optional) Create a `.env` file in `env/` to override any defaults — see [Configuration](#configuration) for the available variables.
 
@@ -323,7 +323,7 @@ docker run --name heka-sso-service-postgres \
   -p 5434:5432 -d postgres:15
 ```
 
-The e2e tests drop and recreate the schema of their own database, `heka-sso-service-e2e`, which is created on the first run, so the service's own data is left alone. They connect to `localhost:5434`, the port of the Quick Start container:
+The e2e tests run against their own database, `heka-sso-service-e2e`, so the service's own data is left alone. The first run creates it, and every run drops and recreates its schema. The tests connect to `localhost:5434`, the port of the Quick Start container:
 
 ```bash
 yarn test:e2e
