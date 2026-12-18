@@ -37,17 +37,29 @@ export class WalletLockService {
       password: this.ormConfig.password,
       database: this.ormConfig.dbName,
     })
+    let locked = false
+    let lost = false
     // When the server closes this connection (restart, failover), `pg` emits the error on the client, and without a
-    // listener Node exits. The lock is then released while the operation keeps running.
-    client.on('error', (error) =>
-      logger.warn({ err: error }, `Lost the lock connection of wallet ${walletId}; the lock is released`),
-    )
+    // listener Node exits. The server then releases the lock, but the operation can't be cancelled, so it goes on.
+    client.on('error', (error: Error & { code?: string }) => {
+      if (lost) return
+      lost = true
+      if (locked) {
+        logger.error(
+          { code: error.code },
+          `Lost the lock of wallet ${walletId} (${error.message}); other requests may now change the wallet`,
+        )
+      } else {
+        logger.warn({ code: error.code }, `Lost the connection while waiting for the lock of wallet ${walletId}`)
+      }
+    })
     await client.connect()
     try {
       // `SET` takes no bind parameters; the value is an integer
       await client.query(`SET lock_timeout = ${Math.max(1, Math.round(timeoutSeconds * 1000))}`)
       try {
         await client.query('SELECT pg_advisory_lock(hashtextextended($1, 0))', [`heka:wallet:${walletId}`])
+        locked = true
       } catch (error) {
         if ((error as { code?: string }).code === LOCK_NOT_AVAILABLE) {
           logger.info(`Gave up waiting ${timeoutSeconds}s for the lock of wallet ${walletId}`)

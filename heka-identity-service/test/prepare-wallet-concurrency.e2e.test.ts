@@ -112,9 +112,10 @@ describe('E2E concurrent prepare-wallet', () => {
       })
 
       expect(result).toBe('done')
-      expect(logger.warn).toHaveBeenCalledWith(
-        { err: expect.objectContaining({ code: '57P01' }) },
-        expect.stringContaining('Lost the lock connection'),
+      expect(logger.error).toHaveBeenCalledOnce()
+      expect(logger.error).toHaveBeenCalledWith(
+        { code: '57P01' },
+        expect.stringContaining('other requests may now change the wallet'),
       )
     })
   })

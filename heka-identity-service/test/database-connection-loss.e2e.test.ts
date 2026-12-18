@@ -1,5 +1,7 @@
 import { Server } from 'net'
 
+import { MikroORM } from '@mikro-orm/core'
+import { PostgreSqlDriver } from '@mikro-orm/postgresql'
 import { INestApplication } from '@nestjs/common'
 import pg from 'pg'
 import request from 'supertest'
@@ -7,45 +9,109 @@ import request from 'supertest'
 import { sleep } from 'src/utils/timers'
 import TestMikroOrmConfig from 'test/config/mikro-orm'
 
-import { initializeMikroOrm, startTestApp } from './helpers'
+import { initializeMikroOrm, startTestApp, waitUntil } from './helpers'
 
-/** A database restart or failover closes the idle connections of the service. */
+/** A database restart or failover closes the connections of the service, also those in use. */
 describe('E2E database connection loss', () => {
   let nestApp: INestApplication
   let app: Server
+  // Database time before the app connected: connections that started later are the app's
+  let appStartedAt: Date
 
-  beforeAll(async () => {
-    const orm = await initializeMikroOrm()
-    await orm.schema.refresh()
-    // Closed before the test, so that only the connections of the app are idle in the database
-    await orm.close(true)
-
-    nestApp = await startTestApp()
-    app = nestApp.getHttpServer() as Server
-  })
-
-  afterAll(async () => {
-    await nestApp.close()
-  })
-
-  test('the service keeps serving requests after the database closes its idle connections', async () => {
-    await request(app).get('/health').expect(200)
-
+  async function query<Row>(sql: string, params: unknown[] = []): Promise<Row[]> {
     const { host, port, user, password, dbName } = TestMikroOrmConfig()
     const client = new pg.Client({ host, port, user, password, database: dbName })
     await client.connect()
     try {
-      const { rowCount } = await client.query(
-        `select pg_terminate_backend(pid) from pg_stat_activity
-          where datname = current_database() and pid <> pg_backend_pid() and state = 'idle'`,
-      )
-      expect(rowCount).toBeGreaterThan(0)
+      return (await client.query(sql, params)).rows as Row[]
     } finally {
       await client.end()
     }
-    // An unhandled `error` event of the connection pool would stop the process here
-    await sleep(500)
+  }
 
+  async function appConnections(states: string[]): Promise<number> {
+    const [{ count }] = await query<{ count: number }>(
+      `select count(*)::int as count from pg_stat_activity
+        where datname = current_database() and backend_start >= $1 and state = any($2)`,
+      [appStartedAt, states],
+    )
+    return count
+  }
+
+  /** Ends every connection of the app, as a database restart does. */
+  async function terminateAppConnections(): Promise<number> {
+    const rows = await query(
+      `select pg_terminate_backend(pid) from pg_stat_activity
+        where datname = current_database() and backend_start >= $1 and pid <> pg_backend_pid()`,
+      [appStartedAt],
+    )
+    return rows.length
+  }
+
+  /** Runs `fn` and returns the uncaught exceptions it caused; one of those would stop the service. */
+  async function uncaughtDuring(fn: () => Promise<void>): Promise<string[]> {
+    const uncaught: string[] = []
+    const listener = (error: Error) => uncaught.push(error.message)
+    process.prependListener('uncaughtException', listener)
+    try {
+      await fn()
+      await sleep(200)
+    } finally {
+      process.removeListener('uncaughtException', listener)
+    }
+    return uncaught
+  }
+
+  beforeAll(async () => {
+    const orm = await initializeMikroOrm()
+    await orm.schema.refresh()
+    await orm.close(true)
+
+    appStartedAt = (await query<{ now: Date }>('select clock_timestamp() as now'))[0].now
+    nestApp = await startTestApp()
+    app = nestApp.getHttpServer() as Server
+  })
+
+  // Bounded, so that a pool left without connections fails the run instead of hanging it
+  afterAll(async () => {
+    await nestApp.close()
+  }, 20_000)
+
+  test('the service keeps serving requests after the database closes its idle connections', async () => {
+    await request(app).get('/health').expect(200)
+
+    const uncaught = await uncaughtDuring(async () => {
+      expect(await terminateAppConnections()).toBeGreaterThan(0)
+    })
+
+    expect(uncaught).toEqual([])
     await request(app).get('/health').expect(200)
   })
+
+  test('the service keeps serving requests after the database closes connections in use', async () => {
+    const orm = nestApp.get<MikroORM<PostgreSqlDriver>>(MikroORM)
+    const uncaught = await uncaughtDuring(async () => {
+      // Each transaction holds a connection: half of them wait between two queries, half run a query
+      const transactions = Array.from({ length: 6 }, (_, i) =>
+        orm.em.fork().transactional(async (em) => {
+          await em.execute('select 1')
+          await em.execute(i % 2 ? 'select pg_sleep(3)' : 'select 1')
+          await sleep(i % 2 ? 0 : 3000)
+          await em.execute('select 1')
+        }),
+      )
+      await waitUntil(async () => (await appConnections(['active', 'idle in transaction'])) >= 6, { timeout: 2000 })
+
+      await terminateAppConnections()
+
+      const results = await Promise.allSettled(transactions)
+      expect(results.map((result) => result.status)).toEqual(Array(6).fill('rejected'))
+    })
+
+    expect(uncaught).toEqual([])
+    // More requests than the pool has connections: a connection the pool did not get back would make them wait
+    for (let i = 0; i < 15; i++) {
+      await request(app).get('/health').timeout(5000).expect(200)
+    }
+  }, 20_000)
 })
