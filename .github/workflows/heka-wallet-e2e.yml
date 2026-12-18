@@ -10,12 +10,22 @@ on:
       - '.github/workflows/heka-wallet-e2e.yml'
       - '.github/workflows/heka-wallet-e2e-run.yml'
       - '!**/*.md'
+  # Runs on main too: it tests what was merged, and saves the Gradle cache
+  # where every pull request can restore it (a PR cannot read another PR's cache).
+  push:
+    branches:
+      - main
+    paths:
+      - 'heka-wallet/**'
+      - '.github/workflows/heka-wallet-e2e.yml'
+      - '.github/workflows/heka-wallet-e2e-run.yml'
+      - '!**/*.md'
   workflow_dispatch:
 
-# This allows a subsequently queued workflow run to interrupt previous runs
+# A new push to a pull request cancels its previous run; runs on main finish.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
