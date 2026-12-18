@@ -249,7 +249,7 @@ services:
 
   keycloak:
     profiles: [keycloak]
-    image: quay.io/keycloak/keycloak:26.8.1
+    image: quay.io/keycloak/keycloak:26.8.3
     command: start-dev --import-realm --spi-theme-static-max-age=-1 --spi-theme-cache-themes=false --spi-theme-cache-templates=false
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
@@ -292,7 +292,7 @@ services:
   # service's default endorser account (0x627306...) a Trustee. See docker/indy-besu/README.md.
   indy-besu:
     profiles: [indybesu]
-    image: hyperledger/besu:24.12.2
+    image: hyperledger/besu:26.12.0
     restart: on-failure
     environment:
       BESU_GENESIS_FILE: /config/genesis.json
@@ -301,8 +301,6 @@ services:
       BESU_DISCOVERY_ENABLED: 'false'
       BESU_MIN_GAS_PRICE: '0'
       BESU_REVERT_REASON_ENABLED: 'true'
-      BESU_PERMISSIONS_ACCOUNTS_CONTRACT_ENABLED: 'true'
-      BESU_PERMISSIONS_ACCOUNTS_CONTRACT_ADDRESS: '0x0000000000000000000000000000000000008888'
       BESU_RPC_HTTP_ENABLED: 'true'
       BESU_RPC_HTTP_HOST: 0.0.0.0
       BESU_RPC_HTTP_API: ETH,NET,WEB3

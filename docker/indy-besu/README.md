@@ -1,6 +1,6 @@
 # Local Indy Besu network
 
-Files for the `indybesu` profile of the root `docker-compose.yml`: a single-node Indy Besu network (service `indy-besu`), one QBFT validator that also serves RPC, Besu 24.12.2, chain ID 1337.
+Files for the `indybesu` profile of the root `docker-compose.yml`: a single-node Indy Besu network (service `indy-besu`), one QBFT validator that also serves RPC, Besu 26.12.0, chain ID 1337.
 
 `genesis.json` and `nodekey` come from the development network of [hyperledger/indy-besu](https://github.com/hyperledger/indy-besu) (`network/config`, commit `543ec57`, Apache-2.0), with `nodekey` being upstream's `validator1` key. The genesis is reduced to one validator: upstream reads its four validators from the `ValidatorControl` contract (`qbft.validatorcontractaddress`); here that setting is removed and `extraData` lists only `validator1` (`0x93917cad…`), encoded with `besu rlp encode --type=QBFT_EXTRA_DATA`. The `alloc` section, i.e. every contract and role, is unchanged. It pre-deploys the Indy Besu contracts at the addresses the identity service and the wallet use:
 
@@ -10,9 +10,11 @@ Files for the `indybesu` profile of the root `docker-compose.yml`: a single-node
 | `CredentialDefinitionRegistry`   | `0x…4444` |
 | `SchemaRegistry`                 | `0x…5555` |
 | `RoleControl`                    | `0x…6666` |
-| `AccountControl` (permissioning) | `0x…8888` |
+| `AccountControl` (not enforced)  | `0x…8888` |
 
 It also gives the Trustee role to five well-known development accounts, among them `0x627306090abaB3A6e1400e9345bC60c78a8BEf57`. That is the account of the identity service's default `INDY_BESU_ENDORSER_PRIVATE_KEY`, so the service needs no key configuration against this network. All keys here are public: never use this genesis or these keys outside local development.
+
+Besu 25.6.0 removed onchain permissioning, so the node doesn't ask `AccountControl` before it accepts a transaction. On an Indy Besu network this contract only limits contract deployment to Trustees, and neither the identity service nor the wallet deploys contracts.
 
 ## Run
 
