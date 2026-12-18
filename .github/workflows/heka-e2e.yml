@@ -18,12 +18,29 @@ on:
       - '.github/workflows/heka-e2e.yml'
       - '.github/workflows/heka-wallet-e2e-run.yml'
       - '!**/*.md'
+  # Runs on main too, so that what was merged is tested against the backend.
+  push:
+    branches:
+      - main
+    paths:
+      - 'heka-wallet/**'
+      - 'heka-identity-service/**'
+      - 'heka-sso-service/keycloak/**'
+      - 'demo/heka-keycloak-theme/**'
+      - 'docker/keycloak/**'
+      - 'docker/postgres/**'
+      - 'docker-compose.yml'
+      - '.env.example'
+      - '.github/workflows/heka-e2e.yml'
+      - '.github/workflows/heka-wallet-e2e-run.yml'
+      - '!**/*.md'
   workflow_dispatch:
 
-# This allows a subsequently queued workflow run to interrupt previous runs
+# A new push to a pull request cancels its previous run. Runs on main are never stopped
+# once started; a waiting one is replaced by the next merge.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
