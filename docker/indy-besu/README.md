@@ -1,6 +1,6 @@
 # Local Indy Besu network
 
-Files for the `indybesu` profile of the root `docker-compose.yml`: a single-node Indy Besu network (service `indy-besu`), one QBFT validator that also serves RPC, Besu 24.12.2, chain ID 1337.
+Files for the `indybesu` profile of the root `docker-compose.yml`: a single-node Indy Besu network (service `indy-besu`), one QBFT validator that also serves RPC, Besu 26.12.0, chain ID 1337.
 
 `genesis.json` and `nodekey` come from the development network of [hyperledger/indy-besu](https://github.com/hyperledger/indy-besu) (`network/config`, commit `543ec57`, Apache-2.0), with `nodekey` being upstream's `validator1` key. The genesis is reduced to one validator: upstream reads its four validators from the `ValidatorControl` contract (`qbft.validatorcontractaddress`); here that setting is removed and `extraData` lists only `validator1` (`0x93917cad…`), encoded with `besu rlp encode --type=QBFT_EXTRA_DATA`. The `alloc` section, i.e. every contract and role, is unchanged. It pre-deploys the Indy Besu contracts at the addresses the identity service and the wallet use:
 

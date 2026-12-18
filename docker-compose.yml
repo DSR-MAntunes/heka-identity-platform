@@ -292,7 +292,7 @@ services:
   # service's default endorser account (0x627306...) a Trustee. See docker/indy-besu/README.md.
   indy-besu:
     profiles: [indybesu]
-    image: hyperledger/besu:24.12.2
+    image: hyperledger/besu:26.12.0
     restart: on-failure
     environment:
       BESU_GENESIS_FILE: /config/genesis.json
