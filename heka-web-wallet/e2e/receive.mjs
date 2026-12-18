@@ -1,6 +1,6 @@
 // Drives the Heka Web Wallet in Chrome for Testing: a page served where the development build
 // injects the bridge hands a credential offer to the extension, the wallet page receives it with
-// the transaction code, and optionally presents it to a verifier's request. Not part of CI; see README.md.
+// the transaction code, and optionally presents it to a verifier's request. CI runs it without a backend; see README.md.
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'

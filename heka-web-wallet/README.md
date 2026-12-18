@@ -59,4 +59,4 @@ yarn build
 
 After `yarn build:dev`, the first three checks also pass; `check:manifest` fails by design.
 
-[e2e/](e2e/README.md) drives the extension in Chrome for Testing: the bridge, the wallet window, a credential receive and a DCQL presentation, on its own page or through the Heka web UI and a running identity service. It is not part of CI.
+[e2e/](e2e/README.md) drives the extension in Chrome for Testing: the bridge, the wallet window, a credential receive and a DCQL presentation, on its own page or through the Heka web UI and a running identity service. CI runs `receive.mjs`, which needs no backend, on pull requests that change the web wallet; `web-ui.mjs` is not part of CI.
