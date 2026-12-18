@@ -12,7 +12,16 @@ COPY indy-besu-vdr-pkg ./indy-besu-vdr-pkg
 # only downloads what is new.
 RUN --mount=type=cache,target=/root/.yarn/berry/cache yarn install --immutable
 
-FROM packages AS build
+# tsc gives the same output on every platform, so it runs once on the build machine instead of
+# under emulation for arm64. The install repeats the one above; when both platforms are the same,
+# BuildKit runs it only once.
+FROM --platform=$BUILDPLATFORM node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31 AS build
+
+WORKDIR /opt/heka-identity-service
+COPY package.json yarn.lock .yarnrc.yml ./
+COPY .yarn ./.yarn
+COPY indy-besu-vdr-pkg ./indy-besu-vdr-pkg
+RUN --mount=type=cache,target=/root/.yarn/berry/cache yarn install --immutable
 
 COPY . .
 RUN yarn build

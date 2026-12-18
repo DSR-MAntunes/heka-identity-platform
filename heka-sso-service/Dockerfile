@@ -1,4 +1,4 @@
-FROM node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31 AS builder
+FROM node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31 AS packages
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -12,6 +12,21 @@ COPY ui/package.json ./ui/
 
 # The cache mount keeps the downloaded packages between builds, so a dependency change
 # only downloads what is new.
+RUN --mount=type=cache,target=/root/.yarn/berry/cache yarn install --immutable
+
+# The build output is the same on every platform, so it runs once on the build machine instead of
+# under emulation for arm64. The install repeats the one above; when both platforms are the same,
+# BuildKit runs it only once.
+FROM --platform=$BUILDPLATFORM node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31 AS builder
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+RUN mkdir -p /opt/heka-sso-service
+WORKDIR /opt/heka-sso-service
+
+COPY package*.json yarn.lock .yarnrc.yml ./
+COPY .yarn ./.yarn
+COPY ui/package.json ./ui/
 RUN --mount=type=cache,target=/root/.yarn/berry/cache yarn install --immutable
 
 COPY . .
@@ -32,15 +47,16 @@ ENV NODE_ENV=production
 RUN mkdir -p /opt/heka-sso-service && chown node:node /opt/heka-sso-service
 WORKDIR /opt/heka-sso-service
 
-COPY --from=builder --chown=node:node /opt/heka-sso-service/migrations ./migrations
-
-COPY --from=builder --chown=node:node /opt/heka-sso-service/dist ./dist
-COPY --from=builder --chown=node:node /opt/heka-sso-service/node_modules ./node_modules
-COPY --from=builder --chown=node:node /opt/heka-sso-service/package*.json ./
+# The packages (built for the target platform) first, then the build output: a code change only
+# replaces the small layers below.
+COPY --from=packages --chown=node:node /opt/heka-sso-service/node_modules ./node_modules
+COPY --from=packages --chown=node:node /opt/heka-sso-service/package*.json ./
+COPY --from=packages --chown=node:node /opt/heka-sso-service/yarn.lock ./
+COPY --from=packages --chown=node:node /opt/heka-sso-service/.yarn ./.yarn
+COPY --from=packages --chown=node:node /opt/heka-sso-service/.yarnrc.yml ./
 COPY --from=builder --chown=node:node /opt/heka-sso-service/tsconfig*.json ./
-COPY --from=builder --chown=node:node /opt/heka-sso-service/yarn.lock ./
-COPY --from=builder --chown=node:node /opt/heka-sso-service/.yarn ./.yarn
-COPY --from=builder --chown=node:node /opt/heka-sso-service/.yarnrc.yml ./
+COPY --from=builder --chown=node:node /opt/heka-sso-service/migrations ./migrations
+COPY --from=builder --chown=node:node /opt/heka-sso-service/dist ./dist
 
 USER node
 
