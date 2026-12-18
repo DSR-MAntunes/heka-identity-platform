@@ -1,0 +1,19 @@
+# Runs heka-identity-service and heka-sso-service from the images that the *-publish workflows push
+# to GitHub Container Registry when a change to the service is merged into main, instead of building
+# them. Use it on top of docker-compose.yml, and pull first to get the newest `latest`:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.published.yml pull heka-identity-service heka-sso-service
+#   docker compose -f docker-compose.yml -f docker-compose.published.yml --profile keycloak up -d --build --wait
+#
+# The web UIs and the Keycloak theme have no published image, so they are still built locally.
+# To pin a version, set IDENTITY_SERVICE_IMAGE_TAG or SSO_SERVICE_IMAGE_TAG in .env to one of the
+# image's v<version>-<commit> tags; the two services have different version numbers.
+# `!reset` needs Docker Compose 2.24 or later.
+services:
+  heka-identity-service:
+    image: ghcr.io/hiero-ledger/heka-identity-service:${IDENTITY_SERVICE_IMAGE_TAG:-latest}
+    build: !reset null
+
+  heka-sso-service:
+    image: ghcr.io/hiero-ledger/heka-sso-service:${SSO_SERVICE_IMAGE_TAG:-latest}
+    build: !reset null
