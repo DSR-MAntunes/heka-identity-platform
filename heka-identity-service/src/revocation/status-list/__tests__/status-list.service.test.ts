@@ -1,5 +1,5 @@
 import { createMock } from '@golevelup/ts-vitest'
-import { EntityManager } from '@mikro-orm/core'
+import { EntityManager, LockMode } from '@mikro-orm/core'
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common'
 import { ConfigType } from '@nestjs/config'
 
@@ -53,7 +53,10 @@ describe('StatusListService', () => {
     vi.clearAllMocks()
     mockEncodeBits.mockResolvedValue('encoded-bitstring')
 
-    em = createMock<EntityManager>()
+    em = createMock<EntityManager>({
+      // `addItems` and `updateItems` change a list inside `em.transactional`; the callback gets the forked em
+      transactional: vi.fn((callback: (em: EntityManager) => Promise<unknown>) => callback(em)),
+    } as never)
     appConfig = createMock<ConfigType<typeof ExpressConfig>>({
       appEndpoint,
     })
@@ -235,7 +238,12 @@ describe('StatusListService', () => {
 
       await service.addItems(authInfo, id, [5, 6, 7])
 
-      expect(em.findOneOrFail).toHaveBeenCalledWith(CredentialStatusList, { id, owner: mockUser })
+      expect(em.transactional).toHaveBeenCalledTimes(1)
+      expect(em.findOneOrFail).toHaveBeenCalledWith(
+        CredentialStatusList,
+        { id, owner: mockUser },
+        { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+      )
       expect(statusListEntity.encodedList).toBe('uupdated-encoded')
       expect(statusListEntity.lastIndex).toBe(8) // 5 + 3
       expect(em.flush).toHaveBeenCalled()
@@ -245,7 +253,11 @@ describe('StatusListService', () => {
       vi.mocked(em.findOneOrFail).mockRejectedValue(new Error('Entity not found'))
 
       await expect(service.addItems(authInfo, 'bad-id', [0])).rejects.toThrow('Entity not found')
-      expect(em.findOneOrFail).toHaveBeenCalledWith(CredentialStatusList, { id: 'bad-id', owner: mockUser })
+      expect(em.findOneOrFail).toHaveBeenCalledWith(
+        CredentialStatusList,
+        { id: 'bad-id', owner: mockUser },
+        { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+      )
     })
 
     test('should throw BadRequestException when there are not enough free indexes', async () => {
@@ -303,6 +315,12 @@ describe('StatusListService', () => {
 
       await service.updateItems(authInfo, id, { indexes: [2, 5], revoked: true })
 
+      expect(em.transactional).toHaveBeenCalledTimes(1)
+      expect(em.findOneOrFail).toHaveBeenCalledWith(
+        CredentialStatusList,
+        { id, owner: mockUser },
+        { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+      )
       expect(statusListEntity.encodedList).toBe('urevoked-encoded')
       expect(mockSet).toHaveBeenCalledWith(2, true)
       expect(mockSet).toHaveBeenCalledWith(5, true)
