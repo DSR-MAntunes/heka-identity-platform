@@ -13,6 +13,14 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+# As on GitHub: Jest and Vitest then fail on a missing snapshot instead of writing it.
+export CI=true
+
+bold='' red='' green='' plain=''
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  bold=$'\033[1m' red=$'\033[31m' green=$'\033[32m' plain=$'\033[0m'
+fi
+
 packages=(
   heka-identity-service
   heka-sso-service
@@ -56,9 +64,9 @@ command -v yarn >/dev/null 2>&1 || { echo "check.sh: yarn not found, run 'corepa
 run() {
   local package=$1
   shift
-  printf '\n\033[1m==> %s: yarn %s\033[0m\n' "$package" "$*"
+  printf '\n%s==> %s: yarn %s%s\n' "$bold" "$package" "$*" "$plain"
   if ! (cd "$package" && yarn "$@"); then
-    printf '\n\033[31mcheck.sh: %s failed at: yarn %s\033[0m\n' "$package" "$*" >&2
+    printf '\n%scheck.sh: %s failed at: yarn %s%s\n' "$red" "$package" "$*" "$plain" >&2
     exit 1
   fi
 }
@@ -70,4 +78,4 @@ for package in "${packages[@]}"; do
     run "$package" "$step"
   done
 done
-printf '\n\033[32mcheck.sh: all checks passed for %s (%ss)\033[0m\n' "${packages[*]}" $((SECONDS - started))
+printf '\n%scheck.sh: all checks passed for %s (%ss)%s\n' "$green" "${packages[*]}" $((SECONDS - started)) "$plain"
