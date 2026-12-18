@@ -252,8 +252,9 @@ The whole platform, Keycloak included, starts from the Compose project at the re
 5434, also used by `yarn test:e2e`);
 heka-identity-service (`:3000`) and the OIDC provider (Keycloak, `:8080`) are expected on the host
 and reached over `host.docker.internal`. The two scopes share port 3005, so run one or the other.
-On Linux, a container cannot reach the root project's Keycloak, which listens on `127.0.0.1` only;
-set `KEYCLOAK_PUBLISH_ADDRESS=0.0.0.0` in the root `.env` to use it from here.
+On Linux, the root project publishes Keycloak on `127.0.0.1` only, which this container cannot reach
+through `host.docker.internal`. To use that Keycloak from here, set `KEYCLOAK_PUBLISH_ADDRESS=0.0.0.0`
+in the root `.env`; anyone on your network can then open it.
 
 The broker clients and login configurations are files mounted into the container
 (`OIDC_CLIENTS_FILE`, `OIDC_LOGIN_CONFIGS_FILE`); copy the clients template once:
