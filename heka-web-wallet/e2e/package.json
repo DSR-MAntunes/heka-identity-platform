@@ -12,5 +12,10 @@
   "dependencies": {
     "puppeteer": "^24.43.1"
   },
+  "dependenciesMeta": {
+    "puppeteer": {
+      "built": true
+    }
+  },
   "packageManager": "yarn@4.16.0"
 }

@@ -6138,6 +6138,15 @@ __metadata:
     yaml: "npm:2.9.0"
     zod: "npm:4.6.7"
     zstd-napi: "npm:0.0.10"
+  dependenciesMeta:
+    "@hyperledger/anoncreds-nodejs":
+      built: true
+    "@hyperledger/indy-vdr-nodejs":
+      built: true
+    "@openwallet-foundation/askar-nodejs":
+      built: true
+    zstd-napi:
+      built: true
   languageName: unknown
   linkType: soft
 

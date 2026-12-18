@@ -19,6 +19,8 @@
 
 > First `yarn install` pulls Credo, AnonCreds, and native ledger SDKs. Expect 5–10 minutes and ~1 GB on disk.
 
+> Yarn doesn't run the install scripts of dependencies, and it won't pick a version published less than a day ago when it adds or updates a dependency (`enableScripts` and `npmMinimalAgeGate` in `.yarnrc.yml`). For an urgent fix, list the package in `npmPreapprovedPackages`. The native packages that need their install script are listed under `dependenciesMeta` in `package.json`. If a new dependency only works after its install script, add it there.
+
 ### Step-by-step
 
 1. **Clone the repository:**

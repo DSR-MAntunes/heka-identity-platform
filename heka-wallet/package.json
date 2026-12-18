@@ -64,6 +64,17 @@
     "typescript-eslint": "^8.60.1",
     "zustand": "~4.5.4"
   },
+  "dependenciesMeta": {
+    "@hyperledger/anoncreds-react-native": {
+      "built": true
+    },
+    "@hyperledger/indy-vdr-react-native": {
+      "built": true
+    },
+    "@openwallet-foundation/askar-react-native": {
+      "built": true
+    }
+  },
   "resolutions": {
     "expo": "~54.0.31",
     "expo-secure-store": "~15.0.8",

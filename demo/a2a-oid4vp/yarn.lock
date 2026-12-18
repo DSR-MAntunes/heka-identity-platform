@@ -2656,6 +2656,13 @@ __metadata:
     tsx: "npm:^4.21.0"
     typescript: "npm:^5.9.3"
     ws: "npm:^8.19.0"
+  dependenciesMeta:
+    "@2060.io/ffi-napi":
+      built: true
+    "@2060.io/ref-napi":
+      built: true
+    "@openwallet-foundation/askar-nodejs":
+      built: true
   languageName: unknown
   linkType: soft
 

@@ -5108,6 +5108,13 @@ __metadata:
     typescript: "npm:~5.9.3"
     typescript-eslint: "npm:^8.60.1"
     zustand: "npm:~4.5.4"
+  dependenciesMeta:
+    "@hyperledger/anoncreds-react-native":
+      built: true
+    "@hyperledger/indy-vdr-react-native":
+      built: true
+    "@openwallet-foundation/askar-react-native":
+      built: true
   languageName: unknown
   linkType: soft
 
