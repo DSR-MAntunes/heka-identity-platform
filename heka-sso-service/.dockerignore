@@ -5,5 +5,18 @@ README.md
 docker-compose.dev.yml
 docker-compose.yml
 
-node_modules
+# ui/ is a workspace and can have its own node_modules
+**/node_modules
 .idea
+
+# Local configuration is never baked in; Compose and the deployment pass it as environment and mounts.
+env/.env
+env/.env.*
+!env/.env.example
+env/oidc-clients.json
+
+# Local build output and Yarn state: the image builds and installs its own.
+dist
+coverage
+.yarn/cache
+.yarn/install-state.gz

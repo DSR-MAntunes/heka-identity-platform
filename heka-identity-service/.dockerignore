@@ -14,3 +14,10 @@ node_modules
 .idea
 
 test-heka-identity-service.db
+
+# Local build output, uploads and Yarn state: the image builds and installs its own.
+dist
+files
+coverage
+.yarn/cache
+.yarn/install-state.gz

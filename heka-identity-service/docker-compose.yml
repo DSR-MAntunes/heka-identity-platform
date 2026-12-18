@@ -36,6 +36,8 @@ services:
     build:
       context: .
     environment:
+      # The image defaults to production, which refuses the publicly known dev defaults.
+      NODE_ENV: ${NODE_ENV:-development}
       MIKRO_ORM_HOST: postgres
       WALLET_POSTGRES_HOST: postgres
       # The wallets live in the same Postgres as the app data, so both use its one password.
@@ -99,6 +101,9 @@ services:
       WEBHOOK_ALLOW_HTTP: ${WEBHOOK_ALLOW_HTTP:-false}
       WEBHOOK_ALLOW_PRIVATE_ADDRESSES: ${WEBHOOK_ALLOW_PRIVATE_ADDRESSES:-false}
       WEBHOOK_HTTP_TIMEOUT_MS: ${WEBHOOK_HTTP_TIMEOUT_MS:-10000}
+    volumes:
+      # Uploaded logos (file storage `fs`), kept when the container is recreated.
+      - identity-files:/opt/heka-identity-service/files
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     ports:
@@ -116,3 +121,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+volumes:
+  identity-files:
