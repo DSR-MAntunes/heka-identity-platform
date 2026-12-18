@@ -1645,52 +1645,52 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mikro-orm/cli@npm:7.1.3":
-  version: 7.1.3
-  resolution: "@mikro-orm/cli@npm:7.1.3"
+"@mikro-orm/cli@npm:7.2.15":
+  version: 7.2.15
+  resolution: "@mikro-orm/cli@npm:7.2.15"
   dependencies:
-    "@mikro-orm/core": "npm:7.1.3"
-    mikro-orm: "npm:7.1.3"
-    yargs: "npm:17.7.2"
+    "@mikro-orm/core": "npm:7.2.15"
+    mikro-orm: "npm:7.2.15"
+    yargs: "npm:18.2.1"
   bin:
     mikro-orm: cli.js
-  checksum: 10c0/667c5c8fa9bd003e5c59abd00e17f02b9f04ca075e17ed4e1cc3d188c2945ac7e7e14bc62ce95c582d34f1536d198b9b4dcd1160c1df9b2479be9a6b0fbae3c3
+  checksum: 10c0/66973f06d37d3c6edac633b9cfafee9af1983f2f0d639baca138a1432d5e62fce5e013d745ae55d84bdee78f28d7281f9575b6b17a4864041987f2a71b518d16
   languageName: node
   linkType: hard
 
-"@mikro-orm/core@npm:7.1.3":
-  version: 7.1.3
-  resolution: "@mikro-orm/core@npm:7.1.3"
+"@mikro-orm/core@npm:7.2.15":
+  version: 7.2.15
+  resolution: "@mikro-orm/core@npm:7.2.15"
   peerDependencies:
     dataloader: 2.2.3
   peerDependenciesMeta:
     dataloader:
       optional: true
-  checksum: 10c0/1de6cf5316e94fe82d87e4dc6019bf3fe71f1229f612fcbc0777ce72ccfcbcb3506a0f096d4cf98297f25e44117c09dcff479da1e6fa1684633e6277297e4a0b
+  checksum: 10c0/1edc28046fb5562129ac5d5aaf7fcc1a66cc4a4da8e8320840ae83ba802e4cb32353697c308ab09c92f72974644feb019fe6bfa9a84c22023adc454b02750ac4
   languageName: node
   linkType: hard
 
-"@mikro-orm/decorators@npm:7.1.3":
-  version: 7.1.3
-  resolution: "@mikro-orm/decorators@npm:7.1.3"
+"@mikro-orm/decorators@npm:7.2.15":
+  version: 7.2.15
+  resolution: "@mikro-orm/decorators@npm:7.2.15"
   peerDependencies:
-    "@mikro-orm/core": 7.1.3
+    "@mikro-orm/core": 7.2.15
     reflect-metadata: ^0.1.0 || ^0.2.0
   peerDependenciesMeta:
     reflect-metadata:
       optional: true
-  checksum: 10c0/daaebb7058704574e6eeb1a825f3f7db6c884e7788a8337234b13327d1a6b9ecc33dc6b17f12c0c23d82e86c4f8bd4bb46bc73218c347b0033e3ff8ebe1f89b3
+  checksum: 10c0/5f8badeaccc38a28fdf6d52e73b134ddf5bfe9c5ebbd68576ae48468ddfdc127a97db2582a309eb4ffb253d9cd3b9edd7e21409fc59e6d8f47385563c36173f7
   languageName: node
   linkType: hard
 
-"@mikro-orm/migrations@npm:7.1.3":
-  version: 7.1.3
-  resolution: "@mikro-orm/migrations@npm:7.1.3"
+"@mikro-orm/migrations@npm:7.2.15":
+  version: 7.2.15
+  resolution: "@mikro-orm/migrations@npm:7.2.15"
   dependencies:
-    "@mikro-orm/sql": "npm:7.1.3"
+    "@mikro-orm/sql": "npm:7.2.15"
   peerDependencies:
-    "@mikro-orm/core": 7.1.3
-  checksum: 10c0/93286239c5a062b002e7178d97bf62cdfcddd554f92bbd18d1fcea583759df17dd665cb83a1861c245aa075d3a1a404090c5c293fbd892a4f1565a136e76ab4c
+    "@mikro-orm/core": 7.2.15
+  checksum: 10c0/4be8fb2356925b9f48706adb36d976de099a37f013860d6ba579dd4ddf369a1e2851d5883572c3cce87fe09114994676304ceea492a47ef75fa75cc7b50c61a1
   languageName: node
   linkType: hard
 
@@ -1706,31 +1706,32 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mikro-orm/postgresql@npm:7.1.3":
-  version: 7.1.3
-  resolution: "@mikro-orm/postgresql@npm:7.1.3"
+"@mikro-orm/postgresql@npm:7.2.15":
+  version: 7.2.15
+  resolution: "@mikro-orm/postgresql@npm:7.2.15"
   dependencies:
-    "@mikro-orm/sql": "npm:7.1.3"
-    kysely: "npm:0.29.2"
-    pg: "npm:8.21.0"
-    pg-cursor: "npm:2.20.0"
+    "@mikro-orm/sql": "npm:7.2.15"
+    kysely: "npm:0.29.9"
+    pg: "npm:8.23.1"
+    pg-connection-string: "npm:2.14.1"
+    pg-cursor: "npm:2.22.1"
     postgres-array: "npm:3.0.4"
     postgres-date: "npm:2.1.0"
-    postgres-interval: "npm:4.0.2"
+    postgres-interval: "npm:4.1.1"
   peerDependencies:
-    "@mikro-orm/core": 7.1.3
-  checksum: 10c0/c9efc0f0955faf3735442fbafa4bcc87ccf54b7a66f9699559ad9fe4f852eb97cd9f8fc4e35cd5f27a7d5716b81105ed7635a8c770f32d6a11426058ea7388e9
+    "@mikro-orm/core": 7.2.15
+  checksum: 10c0/f375914154b8b0a8fb8d8d68d165f62de47eac8718439cbbe7e88cfdc9eb1feddcfe230352b8240fe77a918a175bc13626e926463394a658f10190f57f46dd0e
   languageName: node
   linkType: hard
 
-"@mikro-orm/sql@npm:7.1.3":
-  version: 7.1.3
-  resolution: "@mikro-orm/sql@npm:7.1.3"
+"@mikro-orm/sql@npm:7.2.15":
+  version: 7.2.15
+  resolution: "@mikro-orm/sql@npm:7.2.15"
   dependencies:
-    kysely: "npm:0.29.2"
+    kysely: "npm:0.29.9"
   peerDependencies:
-    "@mikro-orm/core": 7.1.3
-  checksum: 10c0/53469cb3e77dc6685b69fd690382abe6f578fed2fede2a902a1ec4f50822c2667f8717f1a88904225d1f7bd06eff4245eab081d3238df5b269a89683ef9be3ec
+    "@mikro-orm/core": 7.2.15
+  checksum: 10c0/14e3965e7ea0bc6a28c15eff0dae2135620e3f3a60be152c82757792c5c13dac4c2e3ebf8da6d664148de8be0499c2a169599311b3e0642d23e5b9211c115abb
   languageName: node
   linkType: hard
 
@@ -3867,7 +3868,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ansi-styles@npm:6.2.3, ansi-styles@npm:^6.1.0":
+"ansi-styles@npm:6.2.3, ansi-styles@npm:^6.1.0, ansi-styles@npm:^6.2.1":
   version: 6.2.3
   resolution: "ansi-styles@npm:6.2.3"
   checksum: 10c0/23b8a4ce14e18fb854693b95351e286b771d23d8844057ed2e7d083cd3e708376c3323707ec6a24365f7d7eda3ca00327fe04092e29e551499ec4c8b7bfac868
@@ -4472,6 +4473,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"cliui@npm:^9.0.1":
+  version: 9.0.1
+  resolution: "cliui@npm:9.0.1"
+  dependencies:
+    string-width: "npm:^7.2.0"
+    strip-ansi: "npm:^7.1.0"
+    wrap-ansi: "npm:^9.0.0"
+  checksum: 10c0/13441832e9efe7c7a76bd2b8e683555c478d461a9f249dc5db9b17fe8d4b47fa9277b503914b90bd00e4a151abb6b9b02b2288972ffe2e5e3ca40bcb1c2330d3
+  languageName: node
+  linkType: hard
+
 "color-convert@npm:^2.0.1":
   version: 2.0.1
   resolution: "color-convert@npm:2.0.1"
@@ -4855,6 +4867,13 @@ __metadata:
     minimalistic-assert: "npm:^1.0.1"
     minimalistic-crypto-utils: "npm:^1.0.1"
   checksum: 10c0/8b24ef782eec8b472053793ea1e91ae6bee41afffdfcb78a81c0a53b191e715cbe1292aa07165958a9bbe675bd0955142560b1a007ffce7d6c765bcaf951a867
+  languageName: node
+  linkType: hard
+
+"emoji-regex@npm:^10.3.0":
+  version: 10.6.0
+  resolution: "emoji-regex@npm:10.6.0"
+  checksum: 10c0/1e4aa097bb007301c3b4b1913879ae27327fdc48e93eeefefe3b87e495eb33c5af155300be951b4349ff6ac084f4403dc9eff970acba7c1c572d89396a9a32d7
   languageName: node
   linkType: hard
 
@@ -5860,6 +5879,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"get-east-asian-width@npm:^1.0.0, get-east-asian-width@npm:^1.5.0":
+  version: 1.7.0
+  resolution: "get-east-asian-width@npm:1.7.0"
+  checksum: 10c0/680a5f611a186e4a065291f31821f7e4ad7742625be814e05b8ab5535c6fa53562bc0333a83138fca5f2e1030ed960a561b2fd4629e0cff0dc68b19cf46d7c53
+  languageName: node
+  linkType: hard
+
 "get-intrinsic@npm:^1.2.4, get-intrinsic@npm:^1.2.5, get-intrinsic@npm:^1.2.6, get-intrinsic@npm:^1.3.0":
   version: 1.3.1
   resolution: "get-intrinsic@npm:1.3.1"
@@ -6057,12 +6083,12 @@ __metadata:
     "@hyperledger/anoncreds-shared": "npm:0.4.0"
     "@hyperledger/indy-vdr-nodejs": "npm:0.3.0"
     "@hyperledger/indy-vdr-shared": "npm:0.3.0"
-    "@mikro-orm/cli": "npm:7.1.3"
-    "@mikro-orm/core": "npm:7.1.3"
-    "@mikro-orm/decorators": "npm:7.1.3"
-    "@mikro-orm/migrations": "npm:7.1.3"
+    "@mikro-orm/cli": "npm:7.2.15"
+    "@mikro-orm/core": "npm:7.2.15"
+    "@mikro-orm/decorators": "npm:7.2.15"
+    "@mikro-orm/migrations": "npm:7.2.15"
     "@mikro-orm/nestjs": "npm:7.0.2"
-    "@mikro-orm/postgresql": "npm:7.1.3"
+    "@mikro-orm/postgresql": "npm:7.2.15"
     "@nestjs/axios": "npm:4.0.1"
     "@nestjs/common": "npm:11.1.24"
     "@nestjs/config": "npm:4.0.4"
@@ -6631,10 +6657,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"kysely@npm:0.29.2":
-  version: 0.29.2
-  resolution: "kysely@npm:0.29.2"
-  checksum: 10c0/ed2c4b438fc685def6ce15f1cc8a35192903fa0dd74ee84d959cbd61b3bc8c13e24618aeaf0495298f99f84024181e91d4506b74bec38b7ec325a733dff01dad
+"kysely@npm:0.29.9":
+  version: 0.29.9
+  resolution: "kysely@npm:0.29.9"
+  checksum: 10c0/e8b3893bddf7035bb7db8b4e31f15cd1870551f525b4f69791e13ffc481e6f062cdb2f18c9c857da08f09277b62168a77e2d8b0f8e4388242adb4d1b88eae7ba
   languageName: node
   linkType: hard
 
@@ -6834,10 +6860,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mikro-orm@npm:7.1.3":
-  version: 7.1.3
-  resolution: "mikro-orm@npm:7.1.3"
-  checksum: 10c0/c665bcda8d403682c8e606ac22a44686895d5689217ca960babc54c20a14055e739f1567e2825f3dee316dcb0ca8ca5d569b487f2fd02b633a152c1a22dafd9e
+"mikro-orm@npm:7.2.15":
+  version: 7.2.15
+  resolution: "mikro-orm@npm:7.2.15"
+  checksum: 10c0/f01c34d640b94e2426aacd2ea1ad10a72ddb7301abd4d9e31896d8dd6b7ba52f3a1cc263df37fd337f5093a1f3d86c31194475381e820ba28694c8861fb06c61
   languageName: node
   linkType: hard
 
@@ -7392,7 +7418,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pg-connection-string@npm:^2.13.0":
+"pg-cloudflare@npm:^1.4.1":
+  version: 1.4.1
+  resolution: "pg-cloudflare@npm:1.4.1"
+  checksum: 10c0/32e62c987073472e81c0dc218f850b1212b4e2c1f35d50433d87d054fe268f549ebaf8fc6c1227ab24c12b318f3e3a2a191ffbdfb2daa30b39aa6802ab8fe2f6
+  languageName: node
+  linkType: hard
+
+"pg-connection-string@npm:2.14.1, pg-connection-string@npm:^2.14.1":
   version: 2.14.1
   resolution: "pg-connection-string@npm:2.14.1"
   checksum: 10c0/7321eed97579b4972a714909e7a444beb2186780fe7fd86ea719ff7c8f1fad07d7e5f85722c4992245b23683ed7d2fe2bdda8f7469fed4c016bb5c3379c575ca
@@ -7406,12 +7439,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pg-cursor@npm:2.20.0":
-  version: 2.20.0
-  resolution: "pg-cursor@npm:2.20.0"
+"pg-cursor@npm:2.22.1":
+  version: 2.22.1
+  resolution: "pg-cursor@npm:2.22.1"
   peerDependencies:
     pg: ^8
-  checksum: 10c0/342e27317b80488e9e26f2b7dc4a775ca7135af235d4e0509c1dda12bc3920818466a4f4cbc85a153e3a1b77ff1e7b67c2a25662076f66c143c26436c3fdf5f6
+  checksum: 10c0/fb98152b01b43a5de79fb515adca26137b75ca4c96007ce7195e969c180c9922d72b1c97d9349f7213bcc1ca64d945cc15fa242c5e04eedd8c5933e31cd10e78
   languageName: node
   linkType: hard
 
@@ -7431,7 +7464,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pg-protocol@npm:*, pg-protocol@npm:^1.14.0":
+"pg-protocol@npm:*, pg-protocol@npm:^1.16.1":
   version: 1.16.1
   resolution: "pg-protocol@npm:1.16.1"
   checksum: 10c0/84e8bf05c3548c8ffcad29247c075f8f1cf477600c92a7eb0ab27c6c4cbdbe1280433582bfba91f629b1f68bcaf4ae26436a898f430e884d7887543931e8ade6
@@ -7458,28 +7491,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pg@npm:8.21.0":
-  version: 8.21.0
-  resolution: "pg@npm:8.21.0"
-  dependencies:
-    pg-cloudflare: "npm:^1.4.0"
-    pg-connection-string: "npm:^2.13.0"
-    pg-pool: "npm:^3.14.0"
-    pg-protocol: "npm:^1.14.0"
-    pg-types: "npm:2.2.0"
-    pgpass: "npm:1.0.5"
-  peerDependencies:
-    pg-native: ">=3.0.1"
-  dependenciesMeta:
-    pg-cloudflare:
-      optional: true
-  peerDependenciesMeta:
-    pg-native:
-      optional: true
-  checksum: 10c0/6b46ae867a3838bf3bb720ef5a3d877bd85de19d90c6f3422e772f56443fc04a4f5b1fa44c9e8544a0f44454971e653d98f4040096e92c378a5aa5a7b07fa0f1
-  languageName: node
-  linkType: hard
-
 "pg@npm:8.23.0":
   version: 8.23.0
   resolution: "pg@npm:8.23.0"
@@ -7499,6 +7510,28 @@ __metadata:
     pg-native:
       optional: true
   checksum: 10c0/11ce12a71b4239588c18f078531c378d5bcdbcb9ea892e080a6e71f91aaece2b4b8fd93ee5777f94210f9258ff56161f8ed1a45050c32d295aaca037bba12ee8
+  languageName: node
+  linkType: hard
+
+"pg@npm:8.23.1":
+  version: 8.23.1
+  resolution: "pg@npm:8.23.1"
+  dependencies:
+    pg-cloudflare: "npm:^1.4.1"
+    pg-connection-string: "npm:^2.14.1"
+    pg-pool: "npm:^3.14.0"
+    pg-protocol: "npm:^1.16.1"
+    pg-types: "npm:2.2.0"
+    pgpass: "npm:1.0.5"
+  peerDependencies:
+    pg-native: ">=3.0.1"
+  dependenciesMeta:
+    pg-cloudflare:
+      optional: true
+  peerDependenciesMeta:
+    pg-native:
+      optional: true
+  checksum: 10c0/084ce2bcd025705105d4d9a4c4438b178117acbaae5c766e3d3c9fb812cc55d826a212189e19937b8e3b0a8914a3c3e4ba78ad62af73890f37406a676c1f9e0c
   languageName: node
   linkType: hard
 
@@ -7712,10 +7745,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postgres-interval@npm:4.0.2":
-  version: 4.0.2
-  resolution: "postgres-interval@npm:4.0.2"
-  checksum: 10c0/46d0766b11ac91ba3e4816c73a04e4e0c13ddf9efb9797982fdc405019a40b85e8b4a36448bd90e1ac1e8f0ca9b2ff22820e65e103368bc6fd9fa6a3b4268fd4
+"postgres-interval@npm:4.1.1":
+  version: 4.1.1
+  resolution: "postgres-interval@npm:4.1.1"
+  checksum: 10c0/2507c421e69f3408f7fa9302508f035d20afc3c3f1e9dc4d169d0f258f16fcd54be92c915dd1afa566963a59d5efc0728ed7a208dac43008a2404ee864868740
   languageName: node
   linkType: hard
 
@@ -8606,6 +8639,27 @@ __metadata:
   languageName: node
   linkType: hard
 
+"string-width@npm:^7.0.0, string-width@npm:^7.2.0":
+  version: 7.2.0
+  resolution: "string-width@npm:7.2.0"
+  dependencies:
+    emoji-regex: "npm:^10.3.0"
+    get-east-asian-width: "npm:^1.0.0"
+    strip-ansi: "npm:^7.1.0"
+  checksum: 10c0/eb0430dd43f3199c7a46dcbf7a0b34539c76fe3aa62763d0b0655acdcbdf360b3f66f3d58ca25ba0205f42ea3491fa00f09426d3b7d3040e506878fc7664c9b9
+  languageName: node
+  linkType: hard
+
+"string-width@npm:^8.2.1":
+  version: 8.3.0
+  resolution: "string-width@npm:8.3.0"
+  dependencies:
+    get-east-asian-width: "npm:^1.5.0"
+    strip-ansi: "npm:^7.1.2"
+  checksum: 10c0/bc354b27772777c314e6792106f01586e959f36abb3d4b8ad46c4d4ee92d5e906acb10c1f3be97a85ae0ba1b11389094bc5672999fc5f03f12d22a4725fa30fe
+  languageName: node
+  linkType: hard
+
 "string_decoder@npm:^1.1.1, string_decoder@npm:^1.3.0":
   version: 1.3.0
   resolution: "string_decoder@npm:1.3.0"
@@ -8633,7 +8687,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"strip-ansi@npm:^7.0.1":
+"strip-ansi@npm:^7.0.1, strip-ansi@npm:^7.1.0, strip-ansi@npm:^7.1.2":
   version: 7.2.0
   resolution: "strip-ansi@npm:7.2.0"
   dependencies:
@@ -9700,6 +9754,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"wrap-ansi@npm:^9.0.0":
+  version: 9.0.2
+  resolution: "wrap-ansi@npm:9.0.2"
+  dependencies:
+    ansi-styles: "npm:^6.2.1"
+    string-width: "npm:^7.0.0"
+    strip-ansi: "npm:^7.1.0"
+  checksum: 10c0/3305839b9a0d6fb930cb63a52f34d3936013d8b0682ff3ec133c9826512620f213800ffa19ea22904876d5b7e9a3c1f40682f03597d986a4ca881fa7b033688c
+  languageName: node
+  linkType: hard
+
 "wrappy@npm:1":
   version: 1.0.2
   resolution: "wrappy@npm:1.0.2"
@@ -9814,18 +9879,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yargs@npm:17.7.2":
-  version: 17.7.2
-  resolution: "yargs@npm:17.7.2"
+"yargs-parser@npm:^22.0.0":
+  version: 22.0.1
+  resolution: "yargs-parser@npm:22.0.1"
+  checksum: 10c0/50a2dda8c9ed3446eb21b9a59089c86770382ada8854feab65d8ff02b1d1681fa0dacff4b010d2f46457218f8534b748acbfada1928541e63acebba69aff14a0
+  languageName: node
+  linkType: hard
+
+"yargs@npm:18.2.1":
+  version: 18.2.1
+  resolution: "yargs@npm:18.2.1"
   dependencies:
-    cliui: "npm:^8.0.1"
+    cliui: "npm:^9.0.1"
     escalade: "npm:^3.1.1"
     get-caller-file: "npm:^2.0.5"
-    require-directory: "npm:^2.1.1"
-    string-width: "npm:^4.2.3"
+    string-width: "npm:^8.2.1"
     y18n: "npm:^5.0.5"
-    yargs-parser: "npm:^21.1.1"
-  checksum: 10c0/ccd7e723e61ad5965fffbb791366db689572b80cca80e0f96aad968dfff4156cd7cd1ad18607afe1046d8241e6fb2d6c08bf7fa7bfb5eaec818735d8feac8f05
+    yargs-parser: "npm:^22.0.0"
+  checksum: 10c0/40342cfcc42e6668d54a67be59f07f355d52ed7715e19ae4a94346510d9b301018a8661ceb8765974f525099c6143794ad1ca7c10c50fab32b05ce6568909b98
   languageName: node
   linkType: hard
 
