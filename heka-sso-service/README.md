@@ -164,7 +164,7 @@ The OP speaks the IdP-broker common denominator and nothing more:
 
 `dcqlQuery` is the inline DCQL query sent to heka-identity-service when creating the verification session (wallet login); `claimMapping` keys follow `<credential-query id>.<claim path>`. Authorization requests are always created **signed** (JAR) with `IDENTITY_SERVICE_REQUEST_SIGNER_DID` — there is no unsigned fallback.
 
-Both arrays can come from files instead: `OIDC_CLIENTS_FILE` and `OIDC_LOGIN_CONFIGS_FILE` name a JSON file each and are read only when the inline variable is unset (the same precedence as `OIDC_JWKS` / `OIDC_JWKS_FILE`). This keeps the client secrets out of `.env` and lets a container mount them as a bind mount or a Docker secret. `env/oidc-login-configs.json` ships the dev login configuration; `env/oidc-clients.example.json` is the dev broker-client template — copy it to the gitignored `env/oidc-clients.json` and point `OIDC_CLIENTS_FILE` at it. Its `backchannelLogoutUri` targets `host.docker.internal`, i.e. the bridge running in a container; use `localhost` when running with `yarn start` on the host.
+Both arrays can come from files instead: `OIDC_CLIENTS_FILE` and `OIDC_LOGIN_CONFIGS_FILE` name a JSON file each and are read only when the inline variable is unset (the same precedence as `OIDC_JWKS` / `OIDC_JWKS_FILE`). This keeps the client secrets out of `.env` and lets a container mount them as a bind mount or a Docker secret. `env/oidc-login-configs.json` ships the dev login configuration; `env/oidc-clients.example.json` is the dev broker-client template — copy it to the gitignored `env/oidc-clients.json` and point `OIDC_CLIENTS_FILE` at it. Its `backchannelLogoutUri` targets `keycloak:8080`, i.e. the bridge and Keycloak running in the root Compose project; use `host.docker.internal:8080` with this directory's `docker-compose.yml` and `localhost:8080` when running with `yarn start` on the host.
 
 #### Stub login (dev only)
 
@@ -252,6 +252,9 @@ The whole platform, Keycloak included, starts from the Compose project at the re
 5434, also used by `yarn test:e2e`);
 heka-identity-service (`:3000`) and the OIDC provider (Keycloak, `:8080`) are expected on the host
 and reached over `host.docker.internal`. The two scopes share port 3005, so run one or the other.
+On Linux, the root project publishes Keycloak on `127.0.0.1` only, which this container cannot reach
+through `host.docker.internal`. To use that Keycloak from here, set `KEYCLOAK_PUBLISH_ADDRESS=0.0.0.0`
+in the root `.env`; anyone on your network can then open it.
 
 The broker clients and login configurations are files mounted into the container
 (`OIDC_CLIENTS_FILE`, `OIDC_LOGIN_CONFIGS_FILE`); copy the clients template once:

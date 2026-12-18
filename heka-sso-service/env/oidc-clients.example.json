@@ -10,7 +10,7 @@
       "http://localhost:8080/realms/heka/broker/heka-sso/endpoint/logout_response",
       "http://localhost:8080/realms/master/broker/heka-sso/endpoint/logout_response"
     ],
-    "backchannelLogoutUri": "http://host.docker.internal:8080/realms/heka/protocol/openid-connect/logout/backchannel-logout",
+    "backchannelLogoutUri": "http://keycloak:8080/realms/heka/protocol/openid-connect/logout/backchannel-logout",
     "loginConfigId": "default"
   },
   {

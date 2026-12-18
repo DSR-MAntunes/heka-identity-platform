@@ -2,7 +2,8 @@
 # `yarn test:e2e`). heka-identity-service (3000) and the OIDC provider (8080) run on the host and
 # are reached through host.docker.internal. The whole platform, Keycloak included, runs from the
 # repository root instead (root docker-compose.yml); the two scopes share host port 3005, so
-# run one or the other.
+# run one or the other. On Linux, this container reaches the root project's Keycloak only when
+# it runs with KEYCLOAK_PUBLISH_ADDRESS=0.0.0.0 (see the root .env.example).
 #
 #   docker compose up -d --build     build the image from this directory and run it
 #   docker compose up -d             run the local or pulled heka-sso-service:latest image

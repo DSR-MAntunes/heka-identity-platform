@@ -62,7 +62,7 @@ OIDC_CLAIM_ORG_ID=heka_organization,org_id
 OIDC_CLAIM_ORG_ID_FIELD=heka_org_id
 ```
 
-The organization id comes from the organization chosen at login (`heka_organization`, its `heka_org_id` attribute), and otherwise from the `org_id` user attribute ([Organizations](#organizations)). The other claim paths keep their defaults (`sub`, `roles`, `name,preferred_username,nickname`). When the identity service runs in a container, keep `OIDC_ISSUER_URL` at the browser-facing value and point `OIDC_JWKS_URI` at `http://host.docker.internal:8080/realms/heka-platform/protocol/openid-connect/certs` (see `heka-identity-service/docker-compose.yml`).
+The organization id comes from the organization chosen at login (`heka_organization`, its `heka_org_id` attribute), and otherwise from the `org_id` user attribute ([Organizations](#organizations)). The other claim paths keep their defaults (`sub`, `roles`, `name,preferred_username,nickname`). When the identity service runs in a container, keep `OIDC_ISSUER_URL` at the browser-facing value and point `OIDC_JWKS_URI` at `http://keycloak:8080/realms/heka-platform/protocol/openid-connect/certs` in the root Compose project, or at `http://host.docker.internal:8080/realms/heka-platform/protocol/openid-connect/certs` from `heka-identity-service/docker-compose.yml`.
 
 To reject tokens revoked in Keycloak (logout, ended session) before they expire, enable token introspection ([setup](../../heka-identity-service/docs/setup.md#token-introspection-revocation-check)). Keycloak only answers introspection requests for tokens whose audience contains the calling client, so the service authenticates as `heka-identity-service`:
 
@@ -70,8 +70,9 @@ To reject tokens revoked in Keycloak (logout, ended session) before they expire,
 OIDC_INTROSPECTION_ENABLED=true
 OIDC_INTROSPECTION_CLIENT_ID=heka-identity-service
 OIDC_INTROSPECTION_CLIENT_SECRET=dev-only-heka-identity-service-secret-do-not-use-in-production
-# only when the identity service runs in a container (OIDC_ISSUER_URL is localhost):
-# OIDC_INTROSPECTION_URL=http://host.docker.internal:8080/realms/heka-platform/protocol/openid-connect/token/introspect
+# only when the identity service runs in a container (OIDC_ISSUER_URL is localhost): keycloak:8080 in
+# the root Compose project, host.docker.internal:8080 from heka-identity-service/docker-compose.yml
+# OIDC_INTROSPECTION_URL=http://keycloak:8080/realms/heka-platform/protocol/openid-connect/token/introspect
 ```
 
 A Keycloak that imported the realm before the client got its secret answers `invalid_client`: recreate it so the realm is imported again (`docker compose --profile keycloak up -d --force-recreate keycloak-realms keycloak` at the repository root).
