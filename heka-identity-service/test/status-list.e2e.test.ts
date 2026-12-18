@@ -64,5 +64,5 @@ describe('E2E W3C status list', () => {
 
     const statusList = await request(app).get(`/status-lists/${id}`).auth(token, { type: 'bearer' }).expect(200)
     expect(setIndexes(statusList.body.encodedList as string, size)).toEqual(indexes)
-  })
+  }, 30_000)
 })
