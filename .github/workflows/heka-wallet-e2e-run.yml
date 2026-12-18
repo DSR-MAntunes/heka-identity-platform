@@ -129,8 +129,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # No AVD cache: the emulator never booted from the cached snapshot ("starting from scratch.
-      # Reason: different AVD configuration"), and the entry took 2.6 GB of the repository's 10 GB.
+      # No AVD cache: android-emulator-runner appends hw.cpu.ncore and disk.dataPartition.size to
+      # config.ini on every start, so a saved snapshot never matches ("different AVD configuration")
+      # and the emulator cold boots anyway.
       - name: Run Maestro flows
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
