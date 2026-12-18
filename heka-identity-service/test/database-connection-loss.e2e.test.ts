@@ -101,17 +101,22 @@ describe('E2E database connection loss', () => {
         }),
       )
       await waitUntil(async () => (await appConnections(['active', 'idle in transaction'])) >= 6, { timeout: 2000 })
+      // Handled from the start: the running queries reject while the connections are being ended
+      const settled = Promise.allSettled(transactions)
 
       await terminateAppConnections()
 
-      const results = await Promise.allSettled(transactions)
+      const results = await settled
       expect(results.map((result) => result.status)).toEqual(Array(6).fill('rejected'))
     })
 
     expect(uncaught).toEqual([])
-    // More requests than the pool has connections: a connection the pool did not get back would make them wait
-    for (let i = 0; i < 15; i++) {
-      await request(app).get('/health').timeout(5000).expect(200)
-    }
+    // Every connection went back to the pool; one that stays checked out is lost until the service restarts
+    const pool = await orm.em.getConnection().getNativeClient()
+    await waitUntil(() => pool.totalCount === pool.idleCount, {
+      timeout: 2000,
+      message: 'A connection was not given back to the pool',
+    })
+    await request(app).get('/health').expect(200)
   }, 20_000)
 })
