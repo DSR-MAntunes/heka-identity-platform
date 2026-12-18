@@ -42,6 +42,8 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production
+# `npx mikro-orm` would otherwise ask the npm registry for a newer npm at every start
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
 
 # node:22-bookworm-slim ships an unprivileged 'node' user; the service needs no root privilege.
 RUN mkdir -p /opt/heka-sso-service && chown node:node /opt/heka-sso-service

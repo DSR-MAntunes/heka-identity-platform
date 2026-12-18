@@ -36,9 +36,11 @@ RUN apt-get update \
 # With `production` the service refuses the publicly known development defaults
 # (src/config/insecure-defaults.ts); the Compose files set `development` for local use.
 ENV NODE_ENV=production
+# `npx mikro-orm` would otherwise ask the npm registry for a newer npm at every start
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
 
-# node:22-bookworm-slim ships an unprivileged 'node' user. The service writes uploaded files to
-# files/ and docs/swagger-spec.yaml at every start, so it owns the whole app directory.
+# node:22-bookworm-slim ships an unprivileged 'node' user. The service saves uploads in files/ and
+# rewrites docs/swagger-spec.yaml at every start, so 'node' owns the whole app directory.
 RUN mkdir -p /opt/heka-identity-service/files && chown -R node:node /opt/heka-identity-service
 WORKDIR /opt/heka-identity-service
 
