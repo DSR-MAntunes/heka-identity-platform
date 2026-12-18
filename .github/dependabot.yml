@@ -17,6 +17,12 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # A new Node major is a planned upgrade, not a weekly bump. Without this,
+    # Dependabot offers only the newest major, never a newer digest of the
+    # pinned one, so Node security releases never reach the images.
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
 
   # Security updates only for the yarn projects: version updates are disabled
   # (limit 0) and every security fix is grouped into one PR per directory.
