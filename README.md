@@ -46,6 +46,19 @@ flowchart LR
 
 Each component is set up and run independently. For specific setup and configuration steps, please refer to specific README files in component folders.
 
+### Published service images
+
+When a change to `heka-identity-service` or `heka-sso-service` is merged into `main`, GitHub Actions publishes its image to GitHub Container Registry: `ghcr.io/hiero-ledger/heka-identity-service:latest` and `ghcr.io/hiero-ledger/heka-sso-service:latest`. The images are public and built for linux/amd64 and linux/arm64. To use them instead of building the two services, add [`docker-compose.published.yml`](./docker-compose.published.yml) to every `docker compose` command:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.published.yml pull heka-identity-service heka-sso-service
+docker compose -f docker-compose.yml -f docker-compose.published.yml --profile keycloak up -d --build --wait
+```
+
+The web UIs and the Keycloak theme have no published images, so they are still built locally. `latest` matches `main`, which can differ from your checkout, and a command without the extra file goes back to the locally built images. No login is needed to pull. If the pull fails with `denied`, Docker is sending an old `ghcr.io` login: run `docker logout ghcr.io` and pull again.
+
+### Step by step
+
 To run the web-facing components together, use the Compose project at the repository root. The `<profile>` below is the identity provider: `keycloak` (started by Compose) or `auth0` (your own tenant, see [heka-sso-service/auth0](./heka-sso-service/auth0)).
 
 1. Start Docker Desktop (or another Docker engine with Compose v2).
