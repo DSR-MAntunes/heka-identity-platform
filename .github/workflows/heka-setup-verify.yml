@@ -1,0 +1,74 @@
+name: Verify the Compose setup
+
+# Follows the Getting Started steps of README.md on a fresh runner with the example settings: builds
+# and starts the root Compose stack with Keycloak, prepares the SSO verifier, and gets a token through
+# the identity service. The containers can all be healthy while a service cannot reach another, so
+# the last steps call through them.
+# Runs on changes to what the stack builds, mounts or reads; the build and start take several minutes.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'heka-identity-service/**'
+      - 'heka-sso-service/**'
+      - 'heka-identity-service-web-ui/**'
+      - 'heka-sso-web-ui/**'
+      - 'demo/heka-keycloak-theme/**'
+      - 'docker/**'
+      - 'docker-compose.yml'
+      - '.env.example'
+      - '.github/workflows/heka-setup-verify.yml'
+      - '!**/*.md'
+  workflow_dispatch:
+
+# This allows a subsequently queued workflow run to interrupt previous runs
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: Start the stack with Keycloak
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # README steps 3 and 4
+      - name: Copy the example settings
+        run: |
+          cp .env.example .env
+          cp heka-sso-service/env/oidc-clients.example.json heka-sso-service/env/oidc-clients.json
+
+      # README step 6. --wait returns once every service is healthy, and fails when one is not.
+      - name: Build and start the stack
+        run: docker compose --profile keycloak up -d --build --wait --wait-timeout 600
+
+      # README steps 7 and 8: a Keycloak token for heka-sso-service, the identity service prepares its wallet
+      - name: Prepare the SSO verifier
+        run: |
+          bash docker/prepare-sso-verifier.sh --provider keycloak
+          docker compose --profile keycloak up -d --wait --wait-timeout 300 heka-sso-service
+
+      # The identity service gets the token from Keycloak inside the stack
+      - name: Get a demo token through the identity service
+        run: curl --fail --silent --show-error --output /dev/null http://localhost:3000/demo/token
+
+      - name: Show the containers and their logs
+        if: failure()
+        run: |
+          docker compose --profile keycloak ps -a
+          docker compose --profile keycloak logs --no-color
