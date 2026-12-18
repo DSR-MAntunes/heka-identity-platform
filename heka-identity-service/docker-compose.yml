@@ -8,7 +8,8 @@
 #
 # Values come from this directory's .env (same names as for `yarn start`). Provider values
 # default to the dev Keycloak of the root project (at the root, with .env copied from
-# .env.example: `docker compose --profile keycloak up -d keycloak`). For Auth0 set OIDC_JWKS_URI= (empty) to switch to discovery; to turn
+# .env.example: `docker compose --profile keycloak up -d keycloak`; on Linux, also set
+# KEYCLOAK_PUBLISH_ADDRESS=0.0.0.0 in that .env so this container can reach it). For Auth0 set OIDC_JWKS_URI= (empty) to switch to discovery; to turn
 # the demo broker off set DEMO_TOKEN_URL= (empty): those use `${VAR-default}`, which keeps an
 # empty value, where the others use `${VAR:-default}`.
 

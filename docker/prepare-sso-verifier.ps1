@@ -9,7 +9,8 @@
 
   The token URL, client id, secret and token params are read from the SSO_SERVICE_IDENTITY_SERVICE_*
   lines of the .env, active or commented out, picking the block whose TOKEN_URL belongs to the
-  provider (/realms/ for Keycloak, auth0.com for Auth0). host.docker.internal is replaced with localhost.
+  provider (/realms/ for Keycloak, auth0.com for Auth0). The container-side hosts keycloak and
+  host.docker.internal are replaced with localhost, as this script runs on the host.
   Values are read with the dotenv rules Docker Compose applies to the same file (quotes, inline
   comments); ${VAR} references are not expanded.
 
@@ -75,7 +76,7 @@ if (-not $config.CLIENT_ID -or -not $config.CLIENT_SECRET -or $config.CLIENT_SEC
   throw "Client id or secret for $Provider is missing in $EnvFile"
 }
 
-$tokenUrl = $config.TOKEN_URL -replace 'host\.docker\.internal', 'localhost'
+$tokenUrl = $config.TOKEN_URL -replace 'host\.docker\.internal', 'localhost' -replace '^http://keycloak:', 'http://localhost:'
 $tokenBody = @{
   grant_type    = 'client_credentials'
   client_id     = $config.CLIENT_ID
