@@ -1,5 +1,5 @@
 import { Bitstring } from '@digitalcredentials/bitstring'
-import { EntityManager } from '@mikro-orm/core'
+import { EntityManager, LockMode } from '@mikro-orm/core'
 import { BadRequestException, Inject, Injectable, InternalServerErrorException } from '@nestjs/common'
 import { ConfigType } from '@nestjs/config'
 
@@ -97,27 +97,31 @@ export class StatusListService {
   }
 
   public async addItems(authInfo: AuthInfo, id: string, indexes: Array<number>): Promise<void> {
-    const statusList = await this.em.findOneOrFail(CredentialStatusList, { id, owner: authInfo.user })
+    await this.em.transactional(async (em) => {
+      const statusList = await this.findForUpdate(em, authInfo, id)
 
-    this.assertHasFreeIndexes(statusList, indexes.length)
+      this.assertHasFreeIndexes(statusList, indexes.length)
 
-    statusList.encodedList = await this.updatedBitstring(statusList.encodedList, statusList.size, indexes, false)
-    statusList.lastIndex += indexes.length
+      statusList.encodedList = await this.updatedBitstring(statusList.encodedList, statusList.size, indexes, false)
+      statusList.lastIndex += indexes.length
 
-    await this.em.flush()
+      await em.flush()
+    })
   }
 
   public async updateItems(authInfo: AuthInfo, id: string, data: UpdateStatusListRequest): Promise<void> {
-    const statusList = await this.em.findOneOrFail(CredentialStatusList, { id, owner: authInfo.user })
+    await this.em.transactional(async (em) => {
+      const statusList = await this.findForUpdate(em, authInfo, id)
 
-    statusList.encodedList = await this.updatedBitstring(
-      statusList.encodedList,
-      statusList.size,
-      data.indexes,
-      data.revoked,
-    )
+      statusList.encodedList = await this.updatedBitstring(
+        statusList.encodedList,
+        statusList.size,
+        data.indexes,
+        data.revoked,
+      )
 
-    await this.em.flush()
+      await em.flush()
+    })
   }
 
   public async getItemDetails(id: string): Promise<GetCredentialStatusListResponse> {
@@ -136,6 +140,18 @@ export class StatusListService {
 
   public location(id: string) {
     return `${this.appConfig.appEndpoint}/credentials/status/${id}`
+  }
+
+  /**
+   * Reads the list and locks its row until the transaction of `em` ends, so that parallel changes of one list wait for
+   * each other instead of overwriting each other. `refresh` makes the locked row replace a copy the request loaded before.
+   */
+  private async findForUpdate(em: EntityManager, authInfo: AuthInfo, id: string): Promise<CredentialStatusList> {
+    return await em.findOneOrFail(
+      CredentialStatusList,
+      { id, owner: authInfo.user },
+      { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+    )
   }
 
   private async updatedBitstring(
