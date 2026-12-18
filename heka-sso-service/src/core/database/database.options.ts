@@ -44,8 +44,8 @@ export const databaseOptions = (config: DbConfig) => ({
   registerRequestContext: true,
   pool: { min: 2, max: 10 },
   driverOptions: {
-    // `pg` emits the error of an idle connection that the server closes (restart, failover) on the pool.
-    // Without a listener, Node exits; the pool drops the connection and opens a new one when needed.
+    // MikroORM keeps a connection that the server closes (restart, failover) from stopping the process, but it
+    // reports that only in debug mode. This logs a lost idle connection; the pool opens a new one as needed.
     onPoolCreated: (pool: EventEmitter) =>
       pool.on('error', (error: Error) => logger.warn(`Lost an idle database connection: ${error.message}`)),
   },
