@@ -77,13 +77,26 @@ jobs:
 
       # The tests build their tables from the entities, the service from the
       # migrations: apply them all, then fail if the entities need a change.
+      # migration:up rewrites the snapshot from the database when the
+      # migrations build something else, so migration:check (which compares
+      # the entities with the snapshot) also covers the migrations.
       - name: Check the database migrations
         env:
           MIKRO_ORM_HOST: localhost
           MIKRO_ORM_PORT: 5432
           MIKRO_ORM_USER: heka
           MIKRO_ORM_PASSWORD: heka1
-        run: yarn migration:up && yarn mikro-orm migration:check
+        run: |
+          yarn migration:up
+          if ! yarn mikro-orm migration:check; then
+            yarn mikro-orm schema:update --dump
+            exit 1
+          fi
+          git diff --exit-code --stat -- migrations/ || {
+            echo "::error::The migrations snapshot is out of date." \
+              "Run yarn migration:up on an empty database and commit it."
+            exit 1
+          }
 
       - name: Start Indy Besu node
         working-directory: .
