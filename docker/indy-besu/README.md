@@ -10,9 +10,11 @@ Files for the `indybesu` profile of the root `docker-compose.yml`: a single-node
 | `CredentialDefinitionRegistry`   | `0x…4444` |
 | `SchemaRegistry`                 | `0x…5555` |
 | `RoleControl`                    | `0x…6666` |
-| `AccountControl` (permissioning) | `0x…8888` |
+| `AccountControl` (not enforced)  | `0x…8888` |
 
 It also gives the Trustee role to five well-known development accounts, among them `0x627306090abaB3A6e1400e9345bC60c78a8BEf57`. That is the account of the identity service's default `INDY_BESU_ENDORSER_PRIVATE_KEY`, so the service needs no key configuration against this network. All keys here are public: never use this genesis or these keys outside local development.
+
+Besu 25.6.0 removed onchain permissioning, so the node doesn't ask `AccountControl` before it accepts a transaction. On an Indy Besu network this contract only limits contract deployment to Trustees, and neither the identity service nor the wallet deploys contracts.
 
 ## Run
 
