@@ -25,6 +25,7 @@ jobs:
         working-directory: ./heka-identity-service
     name: Build and check
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     permissions:
       # Required to check out the repository
       contents: read
@@ -118,6 +119,7 @@ jobs:
   keycloak-live:
     name: Token verification against Keycloak
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     continue-on-error: true
     defaults:
       run:

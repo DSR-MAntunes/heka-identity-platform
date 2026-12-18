@@ -33,6 +33,7 @@ jobs:
   analyze:
     name: Analyze TypeScript services
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       # Required to check out the repository
       contents: read
