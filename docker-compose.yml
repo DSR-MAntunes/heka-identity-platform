@@ -83,6 +83,9 @@ services:
       WEBHOOK_HTTP_TIMEOUT_MS: ${IDENTITY_SERVICE_WEBHOOK_HTTP_TIMEOUT_MS:-10000}
       DID_METHODS: ${IDENTITY_SERVICE_DID_METHODS:-}
       INDY_BESU_NODE_ADDRESS: ${IDENTITY_SERVICE_INDY_BESU_NODE_ADDRESS:-http://indy-besu:8545}
+    volumes:
+      # Uploaded logos (file storage `fs`), kept when the container is recreated.
+      - identity-files:/opt/heka-identity-service/files
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     ports:
@@ -317,6 +320,7 @@ services:
 
 volumes:
   postgres-data:
+  identity-files:
   keycloak-realms:
   keycloak-theme:
   keycloak-theme-work:
