@@ -32,7 +32,7 @@ yarn install        # also downloads Chrome for Testing into ~/.cache/puppeteer
 yarn receive        # or: yarn web-ui
 ```
 
-On Ubuntu 23.10 and later, which block the user namespaces Chrome's sandbox needs, the harness starts Chrome with `--no-sandbox`; without it, Chrome exits at once and Puppeteer reports only "Target closed".
+When `kernel.apparmor_restrict_unprivileged_userns` is 1, the default on Ubuntu 23.10 and later, Chrome's sandbox can't start, so the harness starts Chrome with `--no-sandbox`. Without it, Chrome exits at once and Puppeteer only reports "Target closed". Set `HEKA_E2E_NO_SANDBOX` to do the same where that check doesn't apply, for example as root or in a container.
 
 The page either script drives must be on the port the development build injects the bridge into: 8000, or the wallet's `HEKA_DEV_BRIDGE_PORT` at build time. For port 8001: `HEKA_DEV_BRIDGE_PORT=8001 yarn build:dev`, then `HEKA_PAGE_PORT=8001 yarn receive` or `HEKA_WEB_UI_URL=http://localhost:8001 yarn web-ui`.
 
@@ -65,6 +65,7 @@ Without either, the harness checks only steps 1, 2 and 6, with offers for issuer
 | `HEKA_WALLET_DIST` | `../dist` | the built extension |
 | `PUPPETEER_EXECUTABLE_PATH` | Chrome for Testing from `yarn install` | branded Chrome ignores `--load-extension` |
 | `HEKA_E2E_HEADFUL` | unset | any value shows the browser |
+| `HEKA_E2E_NO_SANDBOX` | unset | any value starts Chrome with `--no-sandbox` |
 | `HEKA_E2E_TIMEOUT_MS` | `60000` | per wait |
 | `HEKA_E2E_SCREENSHOTS` | unset | a directory for screenshots of the main steps (`web-ui.mjs`) and of every page after a failure |
 

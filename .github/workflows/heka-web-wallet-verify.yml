@@ -97,7 +97,8 @@ jobs:
       - name: Development build
         run: yarn build:dev
 
-      # Its own project, so puppeteer stays out of the extension's dependencies; also downloads Chrome for Testing
+      # Its own project, so puppeteer stays out of the extension's dependencies.
+      # The install also downloads Chrome for Testing.
       - name: Install the browser harness
         working-directory: ./heka-web-wallet/e2e
         run: yarn install --immutable

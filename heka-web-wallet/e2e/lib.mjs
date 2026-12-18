@@ -22,9 +22,12 @@ export function check(name, ok, detail) {
 
 // Ubuntu 23.10 and later block the user namespaces Chrome's sandbox needs, unless an AppArmor profile
 // allows them. Chrome for Testing has no such profile, so it exits at once ("No usable sandbox") and
-// Puppeteer only reports "Target closed". On such a host, Chrome runs without the sandbox; it only
-// opens the extension and the test pages.
-function sandboxBlocked() {
+// Puppeteer only reports "Target closed". On such a host, Chrome runs without the sandbox; the harness
+// only opens the extension and local pages, or the web UI that web-ui.mjs is pointed at.
+// HEKA_E2E_NO_SANDBOX does the same where this check can't tell: as root, in a container, or with
+// Debian's kernel.unprivileged_userns_clone=0.
+function withoutSandbox() {
+  if (process.env.HEKA_E2E_NO_SANDBOX) return true
   try {
     return readFileSync('/proc/sys/kernel/apparmor_restrict_unprivileged_userns', 'utf8').trim() === '1'
   } catch {
@@ -44,7 +47,7 @@ export async function launchWithWallet() {
       `--disable-extensions-except=${dist}`,
       `--load-extension=${dist}`,
       '--no-first-run',
-      ...(sandboxBlocked() ? ['--no-sandbox'] : []),
+      ...(withoutSandbox() ? ['--no-sandbox'] : []),
     ],
   })
   const worker = await browser.waitForTarget(
