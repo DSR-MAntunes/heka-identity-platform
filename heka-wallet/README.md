@@ -122,7 +122,7 @@ The value must be a single line of JSON: react-native-config reads `.env` line b
 | `ENABLE_EXTERNAL_AUTH`      | Enable OAuth-based external authentication.                                                                                                |
 | `ENABLE_WALLET_BACKUP`      | Enable passkey-based wallet backup. Falls back to disabled on devices that don't support passkeys.                                         |
 | `ENABLE_PUBLIC_INVITATION`  | Expose a public DIDComm invitation surface on this wallet.                                                                                 |
-| `ENABLE_EXAMPLE_CREDENTIAL` | **Inverted semantics** — set to `'true'` to **disable** the bundled example credential. Default behaviour includes the example credential. |
+| `ENABLE_EXAMPLE_CREDENTIAL` | Add the bundled example credential to the wallet.                                                                                          |
 
 ## Run Checks
 

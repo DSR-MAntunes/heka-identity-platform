@@ -41,7 +41,7 @@ With `VITE_AUTH_PROVIDER=auth0` the app talks to an Auth0 tenant instead. In the
 
 ```sh
 yarn install
-yarn dev
+yarn start
 ```
 
 Open http://localhost:5173 — you are redirected to the Keycloak login page.

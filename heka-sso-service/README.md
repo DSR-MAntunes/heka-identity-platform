@@ -17,15 +17,18 @@ This service calls heka-identity-service with a token obtained through an OAuth 
      -e POSTGRES_DB=heka-sso-service \
      -e POSTGRES_USER=heka \
      -e POSTGRES_PASSWORD=heka1 \
-     -p 5434:5432 -d postgres
+     -p 5434:5432 -d postgres:15
    ```
 
-2. Enable Corepack so the pinned Yarn 4 runs, then install dependencies. The repo pins `yarn@4.16.0` in `package.json`; without Corepack the system Yarn 1.x may run instead and produce unexpected lockfile behavior:
+2. Enable Corepack so the pinned Yarn 4 runs, then install dependencies and build the wallet-login page. The repo pins `yarn@4.16.0` in `package.json`; without Corepack the system Yarn 1.x may run instead and produce unexpected lockfile behavior:
 
    ```bash
    corepack enable
    yarn install
+   yarn ui:build
    ```
+
+   `yarn ui:build` builds the login page from `ui/` into `dist/oidc/pages/ui/`. Without it, every wallet login ends with "login could not be started", and the tests fail. Run it again after changing `ui/`.
 
 3. (Optional) Create a `.env` file in `env/` to override any defaults — see [Configuration](#configuration) for the available variables.
 
@@ -35,11 +38,13 @@ This service calls heka-identity-service with a token obtained through an OAuth 
    yarn migration:up
    ```
 
-5. Start the service:
+5. Start the service in development mode. An unset `NODE_ENV` counts as production, and production refuses to start without its secrets (see [Runtime](#runtime)):
 
    ```bash
-   yarn start
+   NODE_ENV=development yarn start
    ```
+
+   In Windows PowerShell: `$env:NODE_ENV = 'development'; yarn start`.
 
 6. Verify by opening Swagger UI at <http://localhost:3005/api/docs>.
 
@@ -296,11 +301,15 @@ acquirer denies every `/authorize`.
 
 ## Testing
 
+The tests serve the built login page, so run `yarn ui:build` first (Quick Start step 2).
+
 ### Unit tests
 
 ```bash
 yarn test
 ```
+
+`yarn test` skips the e2e tests.
 
 ### E2E tests
 
@@ -311,17 +320,17 @@ docker run --name heka-sso-service-postgres \
   -e POSTGRES_DB=heka-sso-service \
   -e POSTGRES_USER=heka \
   -e POSTGRES_PASSWORD=heka1 \
-  -p 5434:5432 -d postgres
+  -p 5434:5432 -d postgres:15
 ```
 
-Since the Quick Start container maps to host port `5434`, override the default when running tests locally:
+The e2e tests run against their own database, `heka-sso-service-e2e`, so the service's own data is left alone. The first run creates it, and every run drops and recreates its schema. The tests connect to `localhost:5434`, the port of the Quick Start container:
 
 ```bash
-MIKRO_ORM_HOST=127.0.0.1 MIKRO_ORM_PORT=5434 yarn test
+yarn test:e2e
 ```
 
-If your Postgres is on the standard port `5432`, no override is needed:
+If your Postgres listens on another port, set it with `MIKRO_ORM_PORT`, for example:
 
 ```bash
-yarn test
+MIKRO_ORM_PORT=5432 yarn test:e2e
 ```
