@@ -93,6 +93,30 @@ describe('E2E concurrent prepare-wallet', () => {
 
       await expect(timed(b, walletId, 1, 10)).resolves.toBeDefined()
     })
+
+    test('the process survives when the server closes the lock connection', async () => {
+      const logger = mockLogger()
+      const lock = new WalletLockService(TestMikroOrmConfig() as never, logger)
+      const walletId = `Organization_${uuid()}`
+
+      const result = await lock.runExclusive(walletId, 30, async () => {
+        // Closes the connection that holds the lock, as a server restart or failover does
+        const terminated = await orm.em.getConnection().execute(
+          `select pg_terminate_backend(pid) as terminated from pg_locks
+            where locktype = 'advisory' and granted and ((classid::bigint << 32) | objid::bigint) = hashtextextended(?, 0)`,
+          [`heka:wallet:${walletId}`],
+        )
+        expect(terminated).toEqual([{ terminated: true }])
+        await sleep(500)
+        return 'done'
+      })
+
+      expect(result).toBe('done')
+      expect(logger.warn).toHaveBeenCalledWith(
+        { err: expect.objectContaining({ code: '57P01' }) },
+        expect.stringContaining('Lost the lock connection'),
+      )
+    })
   })
 
   describe('POST /prepare-wallet', () => {

@@ -1,3 +1,5 @@
+import type { Pool } from 'pg'
+
 import { ReflectMetadataProvider } from '@mikro-orm/decorators/legacy'
 import { MikroOrmModule } from '@mikro-orm/nestjs'
 import { PostgreSqlDriver } from '@mikro-orm/postgresql'
@@ -41,6 +43,12 @@ import { MikroOrmMiddleware } from './mikro-orm'
           logger: (message: string) => logger.trace(message),
           entities,
           metadataProvider: ReflectMetadataProvider,
+          driverOptions: {
+            // `pg` emits the error of an idle connection that the server closes (restart, failover) on the pool.
+            // Without a listener, Node exits; the pool drops the connection and opens a new one when needed.
+            onPoolCreated: (pool: Pool) =>
+              pool.on('error', (error) => logger.warn({ err: error }, 'Lost an idle database connection')),
+          },
         }
       },
       inject: [MikroOrmConfig.KEY, LoggerProvider],

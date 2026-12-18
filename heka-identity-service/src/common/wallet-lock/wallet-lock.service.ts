@@ -37,6 +37,11 @@ export class WalletLockService {
       password: this.ormConfig.password,
       database: this.ormConfig.dbName,
     })
+    // When the server closes this connection (restart, failover), `pg` emits the error on the client, and without a
+    // listener Node exits. The lock is then released while the operation keeps running.
+    client.on('error', (error) =>
+      logger.warn({ err: error }, `Lost the lock connection of wallet ${walletId}; the lock is released`),
+    )
     await client.connect()
     try {
       // `SET` takes no bind parameters; the value is an integer
