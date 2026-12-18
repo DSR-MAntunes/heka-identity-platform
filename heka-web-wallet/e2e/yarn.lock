@@ -461,6 +461,9 @@ __metadata:
   resolution: "heka-web-wallet-e2e@workspace:."
   dependencies:
     puppeteer: "npm:^24.43.1"
+  dependenciesMeta:
+    puppeteer:
+      built: true
   languageName: unknown
   linkType: soft
 

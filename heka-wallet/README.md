@@ -41,6 +41,8 @@ Heka Wallet acts as a Verifiable Credentials Holder — it receives, stores, and
 
 > First `yarn install` pulls Credo, AnonCreds, and React Native native dependencies. Expect 5–10 minutes and ~1.5 GB on disk.
 
+> Yarn doesn't run the install scripts of dependencies, and it won't pick a version published less than a day ago when it adds or updates a dependency (`enableScripts` and `npmMinimalAgeGate` in `.yarnrc.yml`). For an urgent fix, list the package in `npmPreapprovedPackages`. The AnonCreds, Askar and Indy VDR React Native packages download their native libraries in their install script, so they are listed under `dependenciesMeta` in `package.json`. If a new dependency only works after its install script, add it there.
+
 ## Install Dependencies
 
 ```

@@ -31,5 +31,16 @@
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   },
+  "dependenciesMeta": {
+    "@2060.io/ffi-napi": {
+      "built": true
+    },
+    "@2060.io/ref-napi": {
+      "built": true
+    },
+    "@openwallet-foundation/askar-nodejs": {
+      "built": true
+    }
+  },
   "packageManager": "yarn@4.16.0"
 }

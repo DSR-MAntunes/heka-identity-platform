@@ -137,6 +137,20 @@
     "vitest": "^3.2.6",
     "vitest-when": "^0.10.0"
   },
+  "dependenciesMeta": {
+    "@hyperledger/anoncreds-nodejs": {
+      "built": true
+    },
+    "@hyperledger/indy-vdr-nodejs": {
+      "built": true
+    },
+    "@openwallet-foundation/askar-nodejs": {
+      "built": true
+    },
+    "zstd-napi": {
+      "built": true
+    }
+  },
   "mikro-orm": {
     "tsLoader": "tsx"
   },
