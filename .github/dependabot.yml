@@ -48,10 +48,9 @@ updates:
       # A new PostgreSQL major cannot open the existing postgres-data volume.
       - dependency-name: "postgres"
         update-types: ["version-update:semver-major"]
-      # docker/indy-besu is written for Besu 24.12, and no check starts it
-      # when only docker-compose.yml changes.
+      # Besu releases can drop options the local node uses, and no check starts
+      # it when only docker-compose.yml changes, so it is upgraded by hand.
       - dependency-name: "hyperledger/besu"
-        update-types: ["version-update:semver-major"]
 
   # Security updates only for the yarn projects: version updates are disabled
   # (limit 0) and every security fix is grouped into one PR per directory.
