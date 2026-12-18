@@ -24,7 +24,8 @@ export class User extends Identified {
   @Property({ nullable: true, type: 'string' })
   public backgroundColor?: string
 
-  @Property({ type: 'timestamp', nullable: true })
+  // Whole seconds (timestamptz(0)): the column was created with this precision by Migration20241119130751
+  @Property({ type: 'timestamp', nullable: true, length: 0 })
   public registeredAt?: Date
 
   public constructor(props: Omit<User, 'wallets' | 'registeredAt'>) {

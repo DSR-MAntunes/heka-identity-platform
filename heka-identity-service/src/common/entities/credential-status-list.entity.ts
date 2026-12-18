@@ -43,7 +43,7 @@ export class CredentialStatusList extends Identified {
   @Enum(() => StatusListPurpose)
   public purpose: StatusListPurpose
 
-  @ManyToOne(() => User, { nullable: false, lazy: true })
+  @ManyToOne(() => User, { nullable: false, lazy: true, updateRule: 'cascade' })
   public owner!: User
 
   public constructor(props: CredentialStatusListProps) {

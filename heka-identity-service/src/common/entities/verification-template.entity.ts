@@ -10,7 +10,7 @@ import { VerificationTemplateField } from './verification-template-field.entity'
 
 @Entity()
 export class VerificationTemplate extends Identified {
-  @ManyToOne(() => User, { nullable: false, lazy: true })
+  @ManyToOne(() => User, { nullable: false, lazy: true, updateRule: 'cascade' })
   @Index()
   public owner!: User
 
@@ -32,7 +32,7 @@ export class VerificationTemplate extends Identified {
   @Property({ nullable: true, type: 'string' })
   public did?: string
 
-  @ManyToOne(() => Schema, { nullable: false, lazy: true })
+  @ManyToOne(() => Schema, { nullable: false, lazy: true, updateRule: 'cascade' })
   @Index()
   public schema!: Schema
 
