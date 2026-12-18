@@ -49,7 +49,7 @@
      -e POSTGRES_DB=heka-identity-service \
      -e POSTGRES_USER=heka \
      -e POSTGRES_PASSWORD=heka1 \
-     -p 5432:5432 -d postgres
+     -p 5432:5432 -d postgres:15
    ```
 
    These match the service defaults — no env vars needed. To use a different host / port / credentials, see [Persistence](#persistence).
@@ -91,7 +91,7 @@ docker run --name heka-identity-service-postgres \
   -e POSTGRES_DB=heka-identity-service \
   -e POSTGRES_USER=heka \
   -e POSTGRES_PASSWORD=heka1 \
-  -p 5432:5432 -d postgres
+  -p 5432:5432 -d postgres:15
 ```
 
 Override connection details via the `MIKRO_ORM_*` and `WALLET_POSTGRES_*` variables documented in [Persistence (PostgreSQL)](#persistence-postgresql).
@@ -107,7 +107,7 @@ Database schema is managed via migrations stored in `./migrations`. Run `yarn mi
 yarn migration:up
 
 # Show migration:up help
-yarn migration:up -- -h
+yarn migration:up -h
 
 # Down migrations are not currently supported
 yarn migration:down
@@ -122,7 +122,7 @@ yarn migration:pending
 yarn migration:create
 
 # Drop schema and the migrations table
-yarn schema:drop -- --drop-migrations-table -r
+yarn schema:drop --drop-migrations-table -r
 ```
 
 ## Build the app
