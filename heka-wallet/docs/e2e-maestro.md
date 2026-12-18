@@ -304,7 +304,7 @@ Both also run when their own workflow file or the reusable one changes, and by h
 5. Starts Metro and warms the bundle: [`scripts/e2e-start-metro.sh`](../scripts/e2e-start-metro.sh).
 6. `backend` only: waits for Keycloak and identity-service: [`scripts/e2e-wait-backend.sh`](../scripts/e2e-wait-backend.sh). It fails at once if `docker compose up` failed.
 7. Installs the Maestro CLI from the pinned release zip (`MAESTRO_VERSION`), checked against `MAESTRO_SHA256`.
-8. Boots an API 34 `google_apis` emulator (AVD cached) and runs [`scripts/e2e-ci.sh`](../scripts/e2e-ci.sh) with the suite's Maestro arguments. The script runs `adb reverse` for ports 8081, 8080, 3000 and 3003, installs the APK, turns off Chrome's first-run screens, streams logcat and runs `maestro test .maestro`.
+8. Boots an API 34 `google_apis` emulator and runs [`scripts/e2e-ci.sh`](../scripts/e2e-ci.sh) with the suite's Maestro arguments. The script runs `adb reverse` for ports 8081, 8080, 3000 and 3003, installs the APK, turns off Chrome's first-run screens, streams logcat and runs `maestro test .maestro`.
 9. `backend` only: collects the Compose logs.
 10. Uploads the `maestro-results-<suite>` artifact.
 
