@@ -91,6 +91,15 @@ The recommended approach for exploring the platform is the following:
 - Explore the [Identity Service Web UI](./heka-identity-service-web-ui) together with an OIDC provider set up from the [Keycloak](./heka-sso-service/keycloak) or [Auth0](./heka-sso-service/auth0) recipe. The Web UI is a more general-purpose application that still represents a crucial piece for complete experience and testing capabilities
 - Once you get familiar with the baseline functionality of a platform, feel free to check out the [demo folder](./demo) to explore various decentralized identity use cases implemented with Heka Identity Platform
 
+## Checks before a pull request
+
+To run the pull request checks on your machine before you push, use `check.sh` at the repository root. For each package, it installs the dependencies and runs the type check, linters, tests and build of the package's verify workflow. The linters only report problems and don't change your files. The script stops at the first failure and tells you which package and step failed. It needs Node.js 22 and Yarn through Corepack (`corepack enable`), but no database: the tests that need Postgres, a ledger or an Android emulator only run on GitHub.
+
+```bash
+./check.sh                                    # all packages, 5-10 minutes
+./check.sh heka-sso-service heka-sso-web-ui   # only the packages you changed
+```
+
 ## Supported Identity Standards
 
 The platform supports a wide range of global decentralized identity standards, including:
